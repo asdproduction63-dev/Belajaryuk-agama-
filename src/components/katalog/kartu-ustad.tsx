@@ -2,11 +2,10 @@ import Link from "next/link";
 import { formatRupiah } from "@/lib/format";
 import {
   labelModeMengajar,
-  tarifTransportPerKm,
   type KelasRingkas,
   type Ustad,
   type UstadMapel,
-} from "@/lib/mock/katalog";
+} from "@/lib/tipe-katalog";
 import { DaftarKelas } from "./daftar-kelas";
 import { InisialUstad } from "./inisial-ustad";
 
@@ -91,8 +90,8 @@ export function KartuUstad({
         </table>
         {bisaKeRumah && (
           <p className="pb-3 text-sm text-muted-foreground">
-            Jika ustad datang ke rumah, ada biaya transport{" "}
-            {formatRupiah(tarifTransportPerKm)} per km dari lokasi ustad.
+            Jika ustad datang ke rumah, ada biaya transport sesuai jarak dari
+            lokasi ustad. Rinciannya tampil saat Anda mendaftar.
           </p>
         )}
       </div>

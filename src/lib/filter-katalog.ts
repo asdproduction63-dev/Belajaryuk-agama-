@@ -1,4 +1,4 @@
-import type { ModeKelas, ModeMengajar } from "@/lib/mock/katalog";
+import type { ModeKelas, ModeMengajar } from "@/lib/tipe-katalog";
 
 export type FilterMode = "semua" | "online" | "offline";
 

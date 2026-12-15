@@ -168,10 +168,9 @@ export default function HalamanKebijakanPrivasi() {
             <p>
               Kami memakai satu cookie sesi agar Anda tetap masuk saat berpindah
               halaman. Cookie ini wajib agar akun bisa dipakai dan tidak dipakai
-              untuk melacak Anda di situs lain. Selama tahap uji coba, beberapa
-              halaman juga menyimpan data contoh di penyimpanan lokal browser
-              Anda. Data itu tidak dikirim ke server dan hilang bila Anda
-              menghapus data situs di browser.
+              untuk melacak Anda di situs lain. Titik rumah yang Anda tandai di
+              halaman Peta & Biaya Transport hanya dipakai di browser untuk
+              menghitung perkiraan dan tidak dikirim ke server.
             </p>
           ),
         },

@@ -6,7 +6,7 @@ import { DaftarKelas } from "@/components/katalog/daftar-kelas";
 import { InisialUstad } from "@/components/katalog/inisial-ustad";
 import { formatRupiah } from "@/lib/format";
 import { detailMapel, semuaMapel, semuaUstad } from "@/lib/katalog";
-import { labelModeMengajar } from "@/lib/mock/katalog";
+import { labelModeMengajar } from "@/lib/tipe-katalog";
 
 export async function generateStaticParams() {
   const mapel = await semuaMapel();

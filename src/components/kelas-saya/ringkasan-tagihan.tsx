@@ -1,13 +1,13 @@
 import { formatRupiah } from "@/lib/format";
 import {
   labelJenisTagihan,
-  type HasilPendaftaran,
+  type StatusPendaftaran,
   type Tagihan,
 } from "@/lib/pendaftaran";
 import { BadgeStatusBayar } from "@/components/biaya/badge-status-bayar";
 
 export type BarisTagihan = {
-  pendaftaran: HasilPendaftaran;
+  pendaftaran: { id: string; status: StatusPendaftaran; tagihan: Tagihan[] };
   judulKelas: string;
 };
 

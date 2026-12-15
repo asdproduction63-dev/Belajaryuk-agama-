@@ -25,9 +25,6 @@ export default async function KatalogPage() {
           ustad datang ke rumah), tarif per sesi, dan jadwal kelas yang sedang
           dibuka.
         </p>
-        <p className="mt-4 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-          Nama ustad, tarif, dan jadwal di halaman ini masih data contoh.
-        </p>
       </div>
 
       {/* KatalogView membaca filter dari URL, jadi dirender di browser di dalam Suspense. */}

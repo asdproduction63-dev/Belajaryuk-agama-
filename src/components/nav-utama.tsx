@@ -16,8 +16,7 @@ const menuUmum: ItemMenu[] = [
   { href: "/peta-transport", label: "Biaya Transport", pendek: "Transport" },
 ];
 
-// Satu tujuan utama per peran. Tamu tetap melihat Kelas Saya (tampilan contoh) sampai
-// halaman itu memakai data akun.
+// Satu tujuan utama per peran. Tamu yang membuka Kelas Saya diarahkan ke halaman masuk.
 const menuPeran: Record<AkunRingkas["peran"] | "tamu", ItemMenu> = {
   tamu: { href: "/kelas-saya", label: "Kelas Saya" },
   murid: { href: "/kelas-saya", label: "Kelas Saya" },

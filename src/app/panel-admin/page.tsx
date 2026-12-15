@@ -9,7 +9,7 @@ import { KartuMetrik } from "@/components/panel-admin/kartu-metrik";
 import { aksesPanelAdmin } from "@/lib/akses-admin";
 import { ringkasanAdminDb } from "@/lib/data/ringkasan-admin";
 import { formatJadwal } from "@/lib/format";
-import { labelModeKelas } from "@/lib/mock/katalog";
+import { labelModeKelas } from "@/lib/tipe-katalog";
 
 export const metadata: Metadata = {
   title: "Panel Admin",

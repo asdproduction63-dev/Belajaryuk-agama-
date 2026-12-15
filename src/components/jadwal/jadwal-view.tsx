@@ -17,7 +17,7 @@ import {
   type KelasRingkas,
   type Mapel,
   type Ustad,
-} from "@/lib/mock/katalog";
+} from "@/lib/tipe-katalog";
 import { cn } from "@/lib/utils";
 
 type Props = {

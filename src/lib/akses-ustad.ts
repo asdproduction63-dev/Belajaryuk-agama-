@@ -1,6 +1,5 @@
 import "server-only";
 import { penggunaSaatIni, type PenggunaMasuk } from "@/lib/sesi";
-import { penggunaContoh } from "@/lib/sesi-contoh";
 
 export type AlasanDitolak =
   | "belum_masuk"
@@ -32,9 +31,8 @@ export function periksaAksesUstad(
 // Dipanggil setiap halaman Panel Ustad sebelum membaca data (bukan di layout, karena
 // layout tidak menghentikan halaman di bawahnya dirender). Membaca cookie, jadi pemanggilnya
 // harus berada di dalam <Suspense>.
-// Pengguna yang sudah masuk selalu diperiksa dari sesi aslinya. Hanya pengunjung yang belum
-// masuk yang masih memakai alat uji peran (tampilan contoh) sampai halaman memakai API.
+// Selalu dari sesi asli: pengunjung yang belum masuk ditolak.
 export async function aksesPanelUstad(): Promise<AksesPanelUstad> {
-  const pengguna = (await penggunaSaatIni()) ?? (await penggunaContoh("ustad"));
+  const pengguna = await penggunaSaatIni();
   return periksaAksesUstad(pengguna);
 }

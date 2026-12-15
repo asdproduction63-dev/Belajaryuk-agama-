@@ -12,7 +12,7 @@ import {
 import type { ModeKelas, Platform } from "@/db/schema";
 import type { FormKelasDb } from "@/lib/data/admin-kelas";
 import { formatRupiah } from "@/lib/format";
-import { labelPlatform } from "@/lib/mock/katalog";
+import { labelPlatform } from "@/lib/tipe-katalog";
 import { MAKS_KAPASITAS_GRUP, skemaKelasAdmin } from "@/lib/validasi/kelas";
 import { Isian, kelasInput } from "./isian";
 import {

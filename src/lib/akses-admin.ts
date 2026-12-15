@@ -1,6 +1,5 @@
 import "server-only";
 import { penggunaSaatIni, type PenggunaMasuk } from "@/lib/sesi";
-import { penggunaContoh } from "@/lib/sesi-contoh";
 
 export type AlasanAdminDitolak =
   "belum_masuk" | "bukan_admin" | "wajib_ganti_password";
@@ -25,9 +24,8 @@ export function periksaAksesAdmin(
 
 // Dipanggil setiap halaman Panel Admin sebelum membaca data (bukan di layout). Membaca
 // cookie, jadi pemanggilnya harus berada di dalam <Suspense>.
-// Pengguna yang sudah masuk selalu diperiksa dari sesi aslinya. Hanya pengunjung yang belum
-// masuk yang masih memakai alat uji peran (tampilan contoh) sampai halaman memakai API.
+// Selalu dari sesi asli: pengunjung yang belum masuk ditolak.
 export async function aksesPanelAdmin(): Promise<AksesPanelAdmin> {
-  const pengguna = (await penggunaSaatIni()) ?? (await penggunaContoh("admin"));
+  const pengguna = await penggunaSaatIni();
   return periksaAksesAdmin(pengguna);
 }

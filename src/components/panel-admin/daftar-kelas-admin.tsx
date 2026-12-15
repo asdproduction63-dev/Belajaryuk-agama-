@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import { formatRentangJadwal } from "@/lib/format";
-import { labelModeKelas, labelPlatform } from "@/lib/mock/katalog";
+import { labelModeKelas, labelPlatform } from "@/lib/tipe-katalog";
 import type { KelasAdminDb, StatusKelasAdmin } from "@/lib/data/admin-kelas";
 import { cn } from "@/lib/utils";
 import { cocokTeks, KotakCari } from "./kotak-cari";

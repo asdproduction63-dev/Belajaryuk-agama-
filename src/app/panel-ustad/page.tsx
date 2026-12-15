@@ -8,7 +8,7 @@ import { aksesPanelUstad } from "@/lib/akses-ustad";
 import { JadwalMengajar } from "@/components/panel-ustad/jadwal-mengajar";
 import { PersetujuanPendaftaran } from "@/components/panel-ustad/persetujuan-pendaftaran";
 import { formatRupiah } from "@/lib/format";
-import { labelModeMengajar } from "@/lib/mock/katalog";
+import { labelModeMengajar } from "@/lib/tipe-katalog";
 import { berandaPanelUstad } from "@/lib/panel-ustad";
 
 export const metadata: Metadata = {
@@ -44,10 +44,6 @@ async function IsiPanelUstad() {
           Pendaftaran yang perlu Anda putuskan, jadwal mengajar per pekan, dan
           mapel yang Anda ampu.
         </p>
-        <p className="mt-4 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-          Isi panel ini masih data contoh milik {ustad.nama}. Tanpa masuk, alat
-          uji di bagian bawah halaman bisa menampilkan panel sebagai peran lain.
-        </p>
       </div>
 
       <div className="mt-10 space-y-12">
@@ -81,6 +77,12 @@ async function IsiPanelUstad() {
             Tarif dan cara mengajar diatur admin. Hubungi admin bila ada yang
             perlu diubah.
           </p>
+          {mengampu.length === 0 ? (
+            <p className="mt-4 rounded-xl border border-dashed p-5 text-muted-foreground">
+              Belum ada mapel yang ditetapkan untuk Anda. Admin menambahkannya
+              di Panel Admin, bagian Ustad &amp; tarif.
+            </p>
+          ) : (
           <ul className="mt-4 divide-y rounded-xl border bg-card">
             {mengampu.map((a) => (
               <li
@@ -100,6 +102,7 @@ async function IsiPanelUstad() {
               </li>
             ))}
           </ul>
+          )}
         </section>
       </div>
     </>

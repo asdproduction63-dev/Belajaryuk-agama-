@@ -3,12 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PendaftaranKelas } from "@/components/pendaftaran/pendaftaran-kelas";
-import { detailKelas, kelasTersedia, pilihanKelasSerupa } from "@/lib/katalog";
-
-export async function generateStaticParams() {
-  const kelas = await kelasTersedia();
-  return kelas.map((k) => ({ kelasId: k.id }));
-}
+import { pendaftaranMurid } from "@/lib/data/pendaftaran";
+import { detailKelas, pilihanKelasSerupa } from "@/lib/katalog";
+import type { PendaftaranTerkirim } from "@/lib/pendaftaran";
+import { penggunaSaatIni } from "@/lib/sesi";
 
 export async function generateMetadata({
   params,
@@ -44,8 +42,31 @@ async function IsiDaftarKelas({
   params: PageProps<"/kelas/[kelasId]/daftar">["params"];
 }) {
   const { kelasId } = await params;
-  const pilihan = await pilihanKelasSerupa(kelasId);
+  const [pilihan, pengguna] = await Promise.all([
+    pilihanKelasSerupa(kelasId),
+    penggunaSaatIni(),
+  ]);
   if (pilihan.length === 0) notFound();
+
+  // Pendaftaran aktif murid ini di kelas-kelas pilihan, agar formulir langsung
+  // menampilkan "sudah terdaftar" dan tidak mengirim dua kali.
+  const terdaftar: Record<string, PendaftaranTerkirim> = {};
+  if (pengguna?.peran === "murid" && pengguna.muridId) {
+    for (const p of await pendaftaranMurid(pengguna.muridId)) {
+      if (p.status === "menunggu" || p.status === "disetujui") {
+        terdaftar[p.kelas.id] = {
+          status: p.status,
+          catatan: p.catatan,
+          dibuatPada: p.dibuatPada,
+        };
+      }
+    }
+  }
+  const akun = !pengguna
+    ? "tamu"
+    : pengguna.peran === "murid"
+      ? "murid"
+      : "bukan_murid";
 
   return (
     <>
@@ -67,7 +88,12 @@ async function IsiDaftarKelas({
         Daftar kelas
       </h1>
 
-      <PendaftaranKelas pilihan={pilihan} awalId={kelasId} />
+      <PendaftaranKelas
+        pilihan={pilihan}
+        awalId={kelasId}
+        akun={akun}
+        terdaftar={terdaftar}
+      />
     </>
   );
 }

@@ -4,16 +4,19 @@ import Link from "next/link";
 import { useState } from "react";
 import { PenandaRumah } from "@/components/peta/penanda-rumah";
 import { RincianTransport } from "@/components/peta/rincian-transport";
-import { labelModeMengajar, type Mapel, type Ustad } from "@/lib/mock/katalog";
+import { labelModeMengajar, type Mapel, type Ustad } from "@/lib/tipe-katalog";
 import { hitungTransport, type Titik } from "@/lib/transport";
 import { cn } from "@/lib/utils";
 
 export function PetaTransportView({
   ustad,
   mapel,
+  tarifPerKm,
 }: {
-  ustad: Ustad[];
+  ustad: (Ustad & { lokasi: Titik })[];
   mapel: Mapel[];
+  // Tarif per km dari pengaturan admin.
+  tarifPerKm: number;
 }) {
   const [ustadId, setUstadId] = useState(ustad[0]?.id ?? "");
   const [rumah, setRumah] = useState<Titik | null>(null);
@@ -34,7 +37,7 @@ export function PetaTransportView({
   }
 
   const namaMapel = (id: string) => mapel.find((m) => m.id === id)?.nama ?? id;
-  const rincian = rumah ? hitungTransport(terpilih.lokasi, rumah) : null;
+  const rincian = rumah ? hitungTransport(terpilih.lokasi, rumah, tarifPerKm) : null;
 
   return (
     <div className="mt-8 grid gap-8 lg:grid-cols-[20rem_minmax(0,1fr)]">

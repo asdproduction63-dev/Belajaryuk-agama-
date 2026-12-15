@@ -12,7 +12,7 @@ import {
   normalisasi,
   type FilterMode,
 } from "@/lib/filter-katalog";
-import type { KelasRingkas, Mapel, Ustad } from "@/lib/mock/katalog";
+import type { KelasRingkas, Mapel, Ustad } from "@/lib/tipe-katalog";
 import { cn } from "@/lib/utils";
 import { KartuMapel, type RingkasanMapel } from "./kartu-mapel";
 import { KartuUstad } from "./kartu-ustad";

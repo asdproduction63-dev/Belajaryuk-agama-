@@ -24,9 +24,6 @@ export default async function HalamanJadwal() {
           Semua kelas yang sedang dibuka, diurutkan dari yang paling dekat.
           Waktu dalam WIB.
         </p>
-        <p className="mt-4 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-          Jadwal di halaman ini masih data contoh.
-        </p>
       </div>
 
       {/* JadwalView membaca filter dari URL, jadi dirender di browser di dalam Suspense. */}

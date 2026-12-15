@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PetaTransportView } from "@/components/peta-transport/peta-transport-view";
 import { semuaMapel, semuaUstad } from "@/lib/katalog";
 import { formatRupiah } from "@/lib/format";
-import { TARIF_PER_KM_BAWAAN } from "@/lib/transport";
+import { tarifPerKmBerlaku } from "@/lib/data/transport";
 
 export const metadata: Metadata = {
   title: "Peta & Biaya Transport",
@@ -11,9 +11,15 @@ export const metadata: Metadata = {
 };
 
 export default async function HalamanPetaTransport() {
-  const [ustad, mapel] = await Promise.all([semuaUstad(), semuaMapel()]);
-  const keRumah = ustad.filter((u) =>
-    u.mengampu.some((a) => a.mode !== "online"),
+  const [ustad, mapel, tarifPerKm] = await Promise.all([
+    semuaUstad(),
+    semuaMapel(),
+    tarifPerKmBerlaku(),
+  ]);
+  // Hanya ustad yang datang ke rumah dan titik wilayahnya sudah diisi admin.
+  const keRumah = ustad.filter(
+    (u): u is typeof u & { lokasi: NonNullable<typeof u.lokasi> } =>
+      u.lokasi !== null && u.mengampu.some((a) => a.mode !== "online"),
   );
 
   return (
@@ -25,16 +31,17 @@ export default async function HalamanPetaTransport() {
         <p className="mt-3 text-lg text-muted-foreground">
           Untuk kelas privat di rumah, ustad datang ke tempat Anda. Biaya
           transportnya dihitung dari jarak ustad ke rumah,{" "}
-          {formatRupiah(TARIF_PER_KM_BAWAAN)} per km.
+          {formatRupiah(tarifPerKm)} per km.
         </p>
         <p className="mt-4 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-          Ustad di halaman ini adalah data contoh. Titik rumah yang Anda tandai
-          hanya dipakai di browser ini untuk menghitung perkiraan, tidak dikirim
-          atau disimpan.
+          Titik ustad di peta adalah perkiraan wilayahnya, bukan alamat. Titik
+          rumah yang Anda tandai di sini hanya dipakai di browser ini untuk
+          menghitung perkiraan. Biaya transport final dihitung saat Anda
+          mendaftar kelas di rumah.
         </p>
       </div>
 
-      <PetaTransportView ustad={keRumah} mapel={mapel} />
+      <PetaTransportView ustad={keRumah} mapel={mapel} tarifPerKm={tarifPerKm} />
     </main>
   );
 }

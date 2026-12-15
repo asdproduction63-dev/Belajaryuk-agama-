@@ -3,9 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { berandaPeran, tujuanSetelahMasuk } from "@/lib/tujuan-masuk";
 
-// Redirect rute sesuai peran untuk pengguna yang SUDAH masuk. Pengunjung tanpa sesi tidak
-// diarahkan dari panel: panel masih menampilkan data contoh untuk mereka. Proxy hanya
-// memudahkan navigasi; setiap halaman dan API tetap memeriksa akses sendiri.
+// Redirect rute sesuai peran. Pengunjung tanpa sesi diarahkan ke halaman masuk dari halaman
+// khusus peran. Proxy hanya memudahkan navigasi; setiap halaman dan API tetap memeriksa
+// akses sendiri.
 
 // Halaman yang hanya untuk satu peran.
 const pemilikRute: { awalan: string; peran: string }[] = [
@@ -30,8 +30,11 @@ export async function proxy(request: NextRequest) {
 
   // Tanpa cookie sesi tidak perlu bertanya ke database.
   if (!getSessionCookie(request)) {
-    if (pathname === "/akun/ganti-password") {
-      return ke(request, "/masuk?ke=/akun/ganti-password");
+    if (
+      pathname === "/akun/ganti-password" ||
+      pemilikRute.some((r) => cocok(pathname, r.awalan))
+    ) {
+      return ke(request, `/masuk?ke=${encodeURIComponent(pathname)}`);
     }
     return NextResponse.next();
   }

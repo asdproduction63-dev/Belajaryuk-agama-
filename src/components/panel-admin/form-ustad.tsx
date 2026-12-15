@@ -19,7 +19,7 @@ import {
   type IstilahTitik,
 } from "@/components/peta/penanda-rumah";
 import { formatRupiah } from "@/lib/format";
-import { labelModeMengajar } from "@/lib/mock/katalog";
+import { labelModeMengajar } from "@/lib/tipe-katalog";
 import {
   CARA_MENGAJAR,
   skemaTambahUstad,

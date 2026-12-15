@@ -4,9 +4,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { LabelStatus } from "@/components/pendaftaran/label-status";
 import { formatJadwal } from "@/lib/format";
-import { labelModeKelas } from "@/lib/mock/katalog";
-import type { PendaftaranMasuk } from "@/lib/mock/panel-ustad";
-import type { KelasDenganMurid } from "@/lib/panel-ustad";
+import { labelModeKelas } from "@/lib/tipe-katalog";
+import type { KelasDenganMurid, PendaftaranMasuk } from "@/lib/panel-ustad";
 import { cn } from "@/lib/utils";
 
 type FilterStatus = "semua" | PendaftaranMasuk["status"];

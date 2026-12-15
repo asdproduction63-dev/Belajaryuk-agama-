@@ -4,7 +4,7 @@ import {
   labelModeKelas,
   labelPlatform,
   type KelasRingkas,
-} from "@/lib/mock/katalog";
+} from "@/lib/tipe-katalog";
 
 export function DaftarKelas({
   kelas,

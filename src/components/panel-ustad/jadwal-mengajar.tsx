@@ -10,7 +10,7 @@ import {
   labelHari,
   selisihHari,
 } from "@/lib/format";
-import { labelModeKelas, labelPlatform } from "@/lib/mock/katalog";
+import { labelModeKelas, labelPlatform } from "@/lib/tipe-katalog";
 import { tautanAman } from "@/lib/mulai-kelas";
 import type { KelasAmpu } from "@/lib/panel-ustad";
 import { TombolMulaiKelas } from "./tombol-mulai-kelas";

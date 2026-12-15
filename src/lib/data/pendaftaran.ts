@@ -275,6 +275,8 @@ export type PendaftaranMurid = {
 };
 
 export type Tagihan = {
+  // Id baris pembayaran, untuk mengunggah bukti bayar (POST /api/pembayaran/:id/bukti).
+  id: string;
   jenis: JenisTagihan;
   jumlah: number;
   status: StatusBayar;
@@ -289,6 +291,7 @@ async function tagihanPendaftaran(
   if (ids.length === 0) return peta;
   const baris = await db
     .select({
+      id: pembayaran.id,
       pendaftaranId: pembayaran.pendaftaranId,
       jenis: pembayaran.jenis,
       jumlah: pembayaran.jumlah,
@@ -805,6 +808,7 @@ export async function ringkasanPembayaran(
 ): Promise<RingkasanPembayaran> {
   const baris = await db
     .select({
+      id: pembayaran.id,
       pendaftaranId: pembayaran.pendaftaranId,
       kelasId: kelas.id,
       judulKelas: kelas.judul,

@@ -9,21 +9,14 @@ import {
   labelHari,
   selisihHari,
 } from "@/lib/format";
-import type { DetailKelas } from "@/lib/katalog";
-import { labelModeKelas, labelPlatform } from "@/lib/mock/katalog";
+import type { PendaftaranMurid } from "@/lib/data/pendaftaran";
+import { labelModeKelas, labelPlatform } from "@/lib/tipe-katalog";
+import { alamatRuangKelas, jendelaKelas } from "@/lib/mulai-kelas";
 import {
   keteranganStatus,
   LabelStatus,
 } from "@/components/pendaftaran/label-status";
-import {
-  hapusPendaftaranTiruan,
-  langgananPendaftaran,
-  semuaPendaftaran,
-  snapshotPendaftaran,
-  type HasilPendaftaran,
-  type StatusBayar,
-  type StatusPendaftaran,
-} from "@/lib/pendaftaran";
+import type { StatusBayar, StatusPendaftaran } from "@/lib/pendaftaran";
 import {
   BadgeStatusBayar,
   keteranganStatusBayar,
@@ -34,7 +27,8 @@ import { StatusPembayaran } from "./status-pembayaran";
 import { TautanMeeting } from "./tautan-meeting";
 import { cn } from "@/lib/utils";
 
-type Baris = { pendaftaran: HasilPendaftaran; detail: DetailKelas };
+// Satu pendaftaran milik murid yang masuk, dibaca server (src/lib/data/pendaftaran.ts).
+type Baris = PendaftaranMurid;
 
 const waktuKirim = new Intl.DateTimeFormat("id-ID", {
   day: "numeric",
@@ -52,24 +46,19 @@ const tanpaLangganan = () => () => {};
 // "aktif" = halaman utama Kelas Saya (jadwal mendatang & menunggu); "riwayat" = halaman
 // /kelas-saya/riwayat (kelas selesai & pendaftaran ditolak).
 export function KelasSayaView({
-  kelas,
+  daftar,
   tampilan = "aktif",
 }: {
-  kelas: DetailKelas[];
+  daftar: PendaftaranMurid[];
   tampilan?: "aktif" | "riwayat";
 }) {
-  const snapshot = useSyncExternalStore(
-    langgananPendaftaran,
-    snapshotPendaftaran,
-    () => null,
-  );
   const sekarang = useSyncExternalStore(
     tanpaLangganan,
     waktuDibuka,
     () => null,
   );
 
-  if (snapshot === null || sekarang === null) {
+  if (sekarang === null) {
     return (
       <p role="status" className="mt-8 text-muted-foreground">
         Memuat pendaftaran Anda…
@@ -77,16 +66,13 @@ export function KelasSayaView({
     );
   }
 
-  const kelasById = new Map(kelas.map((d) => [d.kelas.id, d]));
-  const baris: Baris[] = semuaPendaftaran(snapshot).flatMap((p) => {
-    const detail = kelasById.get(p.kelasId);
-    if (!detail) return [];
+  const baris: Baris[] = daftar.map((p) => {
     // Kelas disetujui yang waktunya sudah lewat ditampilkan sebagai selesai.
     const berakhir =
-      Date.parse(detail.kelas.mulaiPada) + detail.kelas.durasiMenit * 60_000 <=
-      sekarang;
-    const status = p.status === "disetujui" && berakhir ? "selesai" : p.status;
-    return [{ pendaftaran: { ...p, status }, detail }];
+      Date.parse(p.kelas.mulaiPada) + p.kelas.durasiMenit * 60_000 <= sekarang;
+    return p.status === "disetujui" && berakhir
+      ? { ...p, status: "selesai" as const }
+      : p;
   });
 
   if (baris.length === 0) {
@@ -116,23 +102,18 @@ export function KelasSayaView({
   }
 
   const menurutJadwal = (a: Baris, b: Baris) =>
-    a.detail.kelas.mulaiPada.localeCompare(b.detail.kelas.mulaiPada);
+    a.kelas.mulaiPada.localeCompare(b.kelas.mulaiPada);
   const disetujui = baris
-    .filter((b) => b.pendaftaran.status === "disetujui")
+    .filter((b) => b.status === "disetujui")
     .sort(menurutJadwal);
   const menunggu = baris
-    .filter((b) => b.pendaftaran.status === "menunggu")
+    .filter((b) => b.status === "menunggu")
     .sort(menurutJadwal);
   // Riwayat: terbaru dulu (menurut jadwal kelas).
   const terbaruDulu = (a: Baris, b: Baris) => menurutJadwal(b, a);
-  const selesai = baris
-    .filter((b) => b.pendaftaran.status === "selesai")
-    .sort(terbaruDulu);
-  const ditolak = baris
-    .filter((b) => b.pendaftaran.status === "ditolak")
-    .sort(terbaruDulu);
+  const selesai = baris.filter((b) => b.status === "selesai").sort(terbaruDulu);
+  const ditolak = baris.filter((b) => b.status === "ditolak").sort(terbaruDulu);
   const jumlahRiwayat = selesai.length + ditolak.length;
-  const adaBuatanSendiri = baris.some((b) => !b.pendaftaran.contoh);
 
   const penjelasanStatus = (
     <details className="rounded-xl border bg-card px-5 py-3">
@@ -186,18 +167,6 @@ export function KelasSayaView({
       >
         Lihat jadwal kelas
       </Link>
-      {adaBuatanSendiri && (
-        <>
-          {" · "}
-          <button
-            type="button"
-            onClick={hapusPendaftaranTiruan}
-            className="min-h-11 text-muted-foreground underline underline-offset-4 hover:text-foreground sm:min-h-0"
-          >
-            Hapus pendaftaran contoh yang Anda buat
-          </button>
-        </>
-      )}
     </p>
   );
 
@@ -234,8 +203,8 @@ export function KelasSayaView({
     <div className="mt-8 space-y-10">
       <RingkasanTagihan
         daftar={[...disetujui, ...selesai].map((b) => ({
-          pendaftaran: b.pendaftaran,
-          judulKelas: b.detail.kelas.judul,
+          pendaftaran: b,
+          judulKelas: b.kelas.judul,
         }))}
       />
 
@@ -374,10 +343,10 @@ function Bagian({
 }) {
   const kelompok: { kunci: string; iso: string; isi: Baris[] }[] = [];
   for (const b of daftar) {
-    const kunci = perHari ? kunciHari(b.detail.kelas.mulaiPada) : "semua";
+    const kunci = perHari ? kunciHari(b.kelas.mulaiPada) : "semua";
     const akhir = kelompok.at(-1);
     if (akhir?.kunci === kunci) akhir.isi.push(b);
-    else kelompok.push({ kunci, iso: b.detail.kelas.mulaiPada, isi: [b] });
+    else kelompok.push({ kunci, iso: b.kelas.mulaiPada, isi: [b] });
   }
 
   return (
@@ -404,9 +373,9 @@ function Bagian({
               )}
               <ul className="space-y-3">
                 {k.isi.map((b) => (
-                  <li key={b.pendaftaran.id}>
+                  <li key={b.id}>
                     <KartuPendaftaran
-                      {...b}
+                      p={b}
                       sekarang={sekarang}
                       judulH4={perHari}
                     />
@@ -422,13 +391,18 @@ function Bagian({
 }
 
 function KartuPendaftaran({
-  pendaftaran: p,
-  detail,
+  p,
   sekarang,
   judulH4 = false,
-}: Baris & { sekarang?: number; judulH4?: boolean }) {
+}: {
+  p: Baris;
+  sekarang?: number;
+  judulH4?: boolean;
+}) {
   const Judul = judulH4 ? "h4" : "h3";
-  const { kelas, mapel, ustad } = detail;
+  const { kelas } = p;
+  const mapel = { id: kelas.mapelId, nama: kelas.mapelNama };
+  const ustad = { id: kelas.ustadId, nama: kelas.ustadNama };
   const disetujui = p.status === "disetujui";
   const berlangsung =
     disetujui &&
@@ -510,7 +484,7 @@ function KartuPendaftaran({
           <p className="font-semibold">Rincian biaya per pertemuan</p>
           <RincianBiaya
             className="mt-3"
-            tarifKelas={detail.tarifPerSesi}
+            tarifKelas={p.tarifKelas}
             keRumah={diRumah}
             transport={p.transport}
           />
@@ -532,16 +506,26 @@ function KartuPendaftaran({
       />
 
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        {disetujui && kelas.linkMeeting && (
+        {disetujui && kelas.platform === "ruang_kelas" && (
+          <MasukRuang
+            kelasId={kelas.id}
+            mulaiPada={kelas.mulaiPada}
+            durasiMenit={kelas.durasiMenit}
+            sekarang={sekarang}
+          />
+        )}
+        {disetujui && kelas.linkMeeting && kelas.platform !== "ruang_kelas" && (
           <TautanMeeting url={kelas.linkMeeting} platform={kelas.platform} />
         )}
-        {disetujui && !kelas.linkMeeting && (
-          <p className="text-sm text-muted-foreground">
-            {diRumah
-              ? "Ustad akan datang ke alamat Anda sesuai jadwal."
-              : "Tautan meeting akan muncul di sini sebelum kelas dimulai."}
-          </p>
-        )}
+        {disetujui &&
+          !kelas.linkMeeting &&
+          kelas.platform !== "ruang_kelas" && (
+            <p className="text-sm text-muted-foreground">
+              {diRumah
+                ? "Ustad akan datang ke alamat Anda sesuai jadwal."
+                : "Tautan meeting akan muncul di sini sebelum kelas dimulai."}
+            </p>
+          )}
         {p.status === "ditolak" && (
           <Link
             href={`/jadwal?mapel=${mapel.id}`}
@@ -552,9 +536,48 @@ function KartuPendaftaran({
         )}
         <span className="text-sm text-muted-foreground">
           Didaftarkan {waktuKirim.format(new Date(p.dibuatPada))}
-          {p.contoh && " · data contoh"}
         </span>
       </div>
     </article>
+  );
+}
+
+const jamWib = new Intl.DateTimeFormat("id-ID", {
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Asia/Jakarta",
+});
+
+// Tombol masuk ruang kelas Belajar Yuk (platform ruang_kelas). Ruang terbuka 15 menit
+// sebelum jadwal; sebelum itu tombolnya diganti keterangan jam buka. Izin masuk tetap
+// diperiksa server saat ruang dibuka.
+function MasukRuang({
+  kelasId,
+  mulaiPada,
+  durasiMenit,
+  sekarang,
+}: {
+  kelasId: string;
+  mulaiPada: string;
+  durasiMenit: number;
+  sekarang?: number;
+}) {
+  const { bukaPada, selesaiPada } = jendelaKelas(mulaiPada, durasiMenit);
+  if (sekarang !== undefined && sekarang >= selesaiPada) return null;
+  if (sekarang !== undefined && sekarang < bukaPada) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Kelas berlangsung di ruang kelas Belajar Yuk. Tombol masuk muncul di
+        sini mulai pukul {jamWib.format(bukaPada)} WIB pada hari kelas.
+      </p>
+    );
+  }
+  return (
+    <Link
+      href={alamatRuangKelas(kelasId)}
+      className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary/90"
+    >
+      Masuk ruang kelas
+    </Link>
   );
 }

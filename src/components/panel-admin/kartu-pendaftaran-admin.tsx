@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { PendaftaranMasukAdmin } from "@/lib/data/keputusan-pendaftaran";
 import { RincianBiaya } from "@/components/biaya/rincian-biaya";
 import { formatJadwal } from "@/lib/format";
-import { labelModeKelas } from "@/lib/mock/katalog";
+import { labelModeKelas } from "@/lib/tipe-katalog";
 import { cn } from "@/lib/utils";
 
 const labelStatus = {

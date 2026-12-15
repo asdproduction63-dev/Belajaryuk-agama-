@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { UstadAdminDb } from "@/lib/data/admin-ustad";
 import { formatRupiah } from "@/lib/format";
-import { labelModeMengajar } from "@/lib/mock/katalog";
+import { labelModeMengajar } from "@/lib/tipe-katalog";
 import { cn } from "@/lib/utils";
 import { cocokTeks, KotakCari } from "./kotak-cari";
 import {

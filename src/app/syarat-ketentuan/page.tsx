@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HalamanLegal, Isian } from "@/components/legal/halaman-legal";
-import { formatRupiah } from "@/lib/format";
-import { TARIF_PER_KM_BAWAAN } from "@/lib/transport";
 import { MENIT_BUKA_SEBELUM } from "@/lib/mulai-kelas";
 import { MENIT_BOLEH_BATAL } from "@/lib/validasi/keputusan";
 
@@ -109,8 +107,8 @@ export default function HalamanSyaratKetentuan() {
                   Kelas privat di rumah dikenai biaya transport: jarak garis
                   lurus di peta dari titik ustad ke titik rumah murid,
                   dibulatkan ke 0,1 km, dikali tarif per km yang ditetapkan
-                  admin (saat ini bawaannya {formatRupiah(TARIF_PER_KM_BAWAAN)}{" "}
-                  per km). Jarak jalan sebenarnya bisa lebih panjang.
+                  admin (tarif yang berlaku tampil di halaman Peta &amp; Biaya
+                  Transport). Jarak jalan sebenarnya bisa lebih panjang.
                 </li>
                 <li>
                   Tarif kelas dan biaya transport dikunci saat Anda mendaftar.

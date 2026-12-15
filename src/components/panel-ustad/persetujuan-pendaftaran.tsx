@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { formatJadwal, formatRupiah } from "@/lib/format";
-import { labelModeKelas } from "@/lib/mock/katalog";
+import { labelModeKelas } from "@/lib/tipe-katalog";
 import type { PendaftaranPerluKeputusan } from "@/lib/panel-ustad";
 import { cn } from "@/lib/utils";
 
@@ -29,8 +29,35 @@ const alasanCepat = [
 const tombol =
   "inline-flex min-h-11 items-center justify-center rounded-lg px-4 font-semibold disabled:cursor-not-allowed disabled:opacity-50";
 
-// Daftar pendaftaran yang menunggu keputusan ustad. Di tampilan contoh, keputusan hanya
-// disimpan di halaman ini; di backend dikirim ke API dan murid melihatnya di Kelas Saya.
+// Daftar pendaftaran yang menunggu keputusan ustad. Keputusan dikirim ke
+// POST /api/ustad/pendaftaran/:id/keputusan; murid langsung melihatnya di Kelas Saya.
+// Kartu yang sudah diputuskan tetap tampil di halaman ini agar keputusan bisa dibatalkan.
+async function kirimKeputusan(
+  id: string,
+  k: Keputusan | null,
+): Promise<string | null> {
+  const body = !k
+    ? { aksi: "batalkan" }
+    : k.status === "disetujui"
+      ? { aksi: "setujui" }
+      : { aksi: "tolak", alasan: k.alasan };
+  try {
+    const r = await fetch(
+      `/api/ustad/pendaftaran/${encodeURIComponent(id)}/keputusan`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      },
+    );
+    if (r.ok) return null;
+    const isi = await r.json().catch(() => null);
+    return isi?.error?.pesan ?? "Keputusan belum tersimpan. Coba lagi.";
+  } catch {
+    return "Tidak tersambung ke server. Periksa koneksi internet lalu coba lagi.";
+  }
+}
+
 export function PersetujuanPendaftaran({
   daftar,
 }: {
@@ -50,13 +77,17 @@ export function PersetujuanPendaftaran({
   const sisaKursi = (p: PendaftaranPerluKeputusan) =>
     p.kelas.kapasitas - p.kelas.terisi - (disetujuiBaru.get(p.kelasId) ?? 0);
 
-  const putuskan = (id: string, k: Keputusan | null) =>
+  const putuskan = async (id: string, k: Keputusan | null) => {
+    const galat = await kirimKeputusan(id, k);
+    if (galat) return galat;
     setKeputusan((lama) => {
       const baru = { ...lama };
       if (k) baru[id] = k;
       else delete baru[id];
       return baru;
     });
+    return null;
+  };
 
   return (
     <>
@@ -94,10 +125,6 @@ export function PersetujuanPendaftaran({
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-sm text-muted-foreground">
-            Tampilan contoh: keputusan belum terkirim ke murid dan hilang saat
-            halaman dimuat ulang.
-          </p>
         </>
       )}
     </>
@@ -115,9 +142,20 @@ function KartuPersetujuan({
   keputusan?: Keputusan;
   sisaKursi: number;
   pendaftarLain: number;
-  onPutuskan: (k: Keputusan | null) => void;
+  onPutuskan: (k: Keputusan | null) => Promise<string | null>;
 }) {
   const [menolak, setMenolak] = useState(false);
+  const [sibuk, setSibuk] = useState(false);
+  const [galatAksi, setGalatAksi] = useState<string | null>(null);
+
+  const putuskan = async (k: Keputusan | null) => {
+    setSibuk(true);
+    setGalatAksi(null);
+    const pesan = await onPutuskan(k);
+    setSibuk(false);
+    setGalatAksi(pesan);
+    return pesan === null;
+  };
   const [alasan, setAlasan] = useState("");
   const [galat, setGalat] = useState<string | null>(null);
   const kotakAlasan = useRef<HTMLTextAreaElement>(null);
@@ -152,8 +190,9 @@ function KartuPersetujuan({
       setGalat("Alasan paling banyak 300 huruf.");
       return;
     }
-    setMenolak(false);
-    onPutuskan({ status: "ditolak", alasan: isi });
+    void putuskan({ status: "ditolak", alasan: isi }).then((ok) => {
+      if (ok) setMenolak(false);
+    });
   };
 
   return (
@@ -198,6 +237,14 @@ function KartuPersetujuan({
         </p>
       )}
 
+      {galatAksi && (
+        <p
+          role="alert"
+          className="mt-3 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+        >
+          {galatAksi}
+        </p>
+      )}
       {keputusan ? (
         <div
           role="status"
@@ -224,10 +271,11 @@ function KartuPersetujuan({
           </p>
           <button
             type="button"
-            onClick={() => onPutuskan(null)}
-            className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 hover:text-primary"
+            onClick={() => void putuskan(null)}
+            disabled={sibuk}
+            className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 hover:text-primary disabled:opacity-50"
           >
-            Batalkan keputusan
+            {sibuk ? "Membatalkan…" : "Batalkan keputusan"}
           </button>
         </div>
       ) : (
@@ -293,12 +341,13 @@ function KartuPersetujuan({
               <div className="flex flex-wrap gap-2">
                 <button
                   type="submit"
+                  disabled={sibuk}
                   className={cn(
                     tombol,
                     "bg-destructive text-white hover:bg-destructive/90",
                   )}
                 >
-                  Tolak pendaftaran
+                  {sibuk ? "Menyimpan…" : "Tolak pendaftaran"}
                 </button>
                 <button
                   type="button"
@@ -316,14 +365,14 @@ function KartuPersetujuan({
             <div className="mt-4 flex flex-wrap gap-2">
               <button
                 type="button"
-                disabled={penuh}
-                onClick={() => onPutuskan({ status: "disetujui" })}
+                disabled={penuh || sibuk}
+                onClick={() => void putuskan({ status: "disetujui" })}
                 className={cn(
                   tombol,
                   "bg-primary text-primary-foreground hover:bg-primary/90",
                 )}
               >
-                Setujui
+                {sibuk ? "Menyimpan…" : "Setujui"}
               </button>
               <button
                 ref={tombolTolak}

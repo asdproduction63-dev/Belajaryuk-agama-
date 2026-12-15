@@ -4,14 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { formatJadwal, formatRupiah } from "@/lib/format";
 import type { DetailKelas } from "@/lib/katalog";
-import {
-  labelModeKelas,
-  labelPlatform,
-  tarifTransportPerKm,
-} from "@/lib/mock/katalog";
+import { labelModeKelas, labelPlatform } from "@/lib/tipe-katalog";
 import { cn } from "@/lib/utils";
-import { hapusPendaftaranTiruan } from "@/lib/pendaftaran";
-import { FormPendaftaran } from "./form-pendaftaran";
+import type { PendaftaranTerkirim } from "@/lib/pendaftaran";
+import { FormPendaftaran, type AkunPendaftar } from "./form-pendaftaran";
 
 function sisaKursi(d: DetailKelas) {
   return d.kelas.kapasitas - d.kelas.terisi;
@@ -20,10 +16,15 @@ function sisaKursi(d: DetailKelas) {
 export function PendaftaranKelas({
   pilihan,
   awalId,
+  akun,
+  terdaftar,
 }: {
   // Kelas yang bisa dipilih (mapel sama), termasuk kelas awal. Sudah urut jadwal.
   pilihan: DetailKelas[];
   awalId: string;
+  akun: AkunPendaftar;
+  // Pendaftaran aktif murid yang masuk, per id kelas.
+  terdaftar: Record<string, PendaftaranTerkirim>;
 }) {
   const [aktifId, setAktifId] = useState(awalId);
   const aktif = pilihan.find((p) => p.kelas.id === aktifId) ?? pilihan[0];
@@ -35,6 +36,8 @@ export function PendaftaranKelas({
   }
 
   const { kelas, mapel, ustad, tarifPerSesi } = aktif;
+  // Kursi yang terisi oleh murid ini sendiri tidak dianggap penuh baginya: ia tetap melihat
+  // status pendaftarannya, bukan pesan "kelas penuh".
   const penuh = sisaKursi(aktif) <= 0;
   const diRumah = kelas.mode === "privat_offline";
   const adaPilihanLain = pilihan.length > 1;
@@ -91,9 +94,9 @@ export function PendaftaranKelas({
           </dl>
           {diRumah && (
             <p className="mt-5 rounded-lg bg-muted px-4 py-3 text-sm">
-              Ustad datang ke rumah Anda. Ada tambahan biaya transport{" "}
-              {formatRupiah(tarifTransportPerKm)} per km dari lokasi ustad;
-              rinciannya disampaikan sebelum pendaftaran disetujui.
+              Ustad datang ke rumah Anda. Ada tambahan biaya transport sesuai
+              jarak dari lokasi ustad ke rumah Anda; rinciannya tampil sebelum
+              Anda mengirim pendaftaran.
             </p>
           )}
         </section>
@@ -156,7 +159,7 @@ export function PendaftaranKelas({
       </div>
 
       <section aria-label="Formulir pendaftaran">
-        {penuh ? (
+        {penuh && !terdaftar[kelas.id] ? (
           <div className="rounded-xl border border-dashed p-6">
             <p className="text-lg font-medium">Kelas ini sudah penuh</p>
             <p className="mt-1 text-muted-foreground">
@@ -181,11 +184,14 @@ export function PendaftaranKelas({
           </div>
         ) : (
           <>
-            <CatatanContoh />
             {/* key: form dimulai ulang bila kelas diganti, agar persetujuan tarif dicentang lagi. */}
             <FormPendaftaran
               key={kelas.id}
               kelasId={kelas.id}
+              ustadId={ustad.id}
+              mapelId={mapel.id}
+              akun={akun}
+              sudahAda={terdaftar[kelas.id] ?? null}
               judulKelas={kelas.judul}
               tarifPerSesi={tarifPerSesi}
               diRumah={diRumah}
@@ -235,22 +241,6 @@ function BarisInfo({
     <div className="grid grid-cols-[7rem_1fr] gap-3">
       <dt className="text-muted-foreground">{label}</dt>
       <dd>{children}</dd>
-    </div>
-  );
-}
-
-function CatatanContoh() {
-  return (
-    <div className="mb-5 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-      Masuk akun murid belum tersedia; pendaftaran di halaman ini masih contoh
-      dan hanya tersimpan di browser ini.{" "}
-      <button
-        type="button"
-        onClick={hapusPendaftaranTiruan}
-        className="min-h-11 font-medium text-foreground underline underline-offset-4 sm:min-h-0"
-      >
-        Hapus semua pendaftaran contoh
-      </button>
     </div>
   );
 }

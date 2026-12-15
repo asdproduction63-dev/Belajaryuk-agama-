@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import { formatJadwal } from "@/lib/format";
-import { labelPlatform } from "@/lib/mock/katalog";
+import { labelPlatform } from "@/lib/tipe-katalog";
 import { MENIT_BUKA_SEBELUM, statusMulaiKelas } from "@/lib/mulai-kelas";
 
 const tombol =

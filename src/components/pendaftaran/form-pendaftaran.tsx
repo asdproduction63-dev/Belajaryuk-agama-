@@ -2,7 +2,8 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,13 +11,10 @@ import { formatRupiah } from "@/lib/format";
 import { LabelStatus } from "./label-status";
 import { PersetujuanKirim } from "./persetujuan-kirim";
 import {
-  GalatPendaftaran,
   kirimPendaftaran,
-  langgananPendaftaran,
-  masihAktif,
-  semuaPendaftaran,
-  snapshotPendaftaran,
-  type HasilPendaftaran,
+  perkiraanTransport,
+  type PendaftaranTerkirim,
+  type PerkiraanTransport,
 } from "@/lib/pendaftaran";
 import {
   BATAS_CATATAN,
@@ -32,8 +30,22 @@ const saranCatatan = [
   "Mohon kabari lewat WhatsApp.",
 ];
 
+// tamu: belum masuk; bukan_murid: masuk sebagai ustad/admin.
+export type AkunPendaftar = "tamu" | "murid" | "bukan_murid";
+
+// Perkiraan transport untuk kelas di rumah, dari titik rumah yang tersimpan di profil murid.
+type StatusTransport =
+  | { t: "memuat" }
+  | { t: "siap"; data: PerkiraanTransport }
+  | { t: "galat"; kode: string; pesan: string };
+
 type Props = {
   kelasId: string;
+  ustadId: string;
+  mapelId: string;
+  akun: AkunPendaftar;
+  // Pendaftaran aktif murid ini di kelas ini (dibaca server), bila ada.
+  sudahAda: PendaftaranTerkirim | null;
   judulKelas: string;
   tarifPerSesi: number | null;
   diRumah: boolean;
@@ -43,12 +55,22 @@ type Props = {
 
 export function FormPendaftaran({
   kelasId,
+  ustadId,
+  mapelId,
+  akun,
+  sudahAda,
   judulKelas,
-  tarifPerSesi,
+  tarifPerSesi: tarifAwal,
   diRumah,
   ringkasan,
 }: Props) {
-  const [hasil, setHasil] = useState<HasilPendaftaran | null>(null);
+  const router = useRouter();
+  const [hasil, setHasil] = useState<PendaftaranTerkirim | null>(null);
+  // Tarif dan transport yang ditampilkan dan disetujui murid; diperbarui bila server
+  // menjawab biaya_berubah.
+  const [tarifPerSesi, setTarifPerSesi] = useState(tarifAwal);
+  const [transport, setTransport] = useState<StatusTransport>({ t: "memuat" });
+  const [biayaBerubah, setBiayaBerubah] = useState(false);
   const [galatKirim, setGalatKirim] = useState<string | null>(null);
   // Data yang sudah lolos validasi dan menunggu dikonfirmasi murid sebelum dikirim.
   const [diperiksa, setDiperiksa] = useState<DataPendaftaran | null>(null);
@@ -56,16 +78,27 @@ export function FormPendaftaran({
   // Penjaga klik ganda: state baru berlaku setelah render, ref langsung berlaku.
   const sedangKirim = useRef(false);
 
-  // Pendaftaran yang sudah ada di kelas ini (null saat render server).
-  const snapshot = useSyncExternalStore(
-    langgananPendaftaran,
-    snapshotPendaftaran,
-    () => null,
-  );
-  const sudahAda =
-    semuaPendaftaran(snapshot).find(
-      (p) => p.kelasId === kelasId && masihAktif(p),
-    ) ?? null;
+  useEffect(() => {
+    if (!diRumah || akun !== "murid") return;
+    let batal = false;
+    perkiraanTransport(ustadId, mapelId).then((h) => {
+      if (batal) return;
+      setTransport(
+        h.ok
+          ? { t: "siap", data: h.data }
+          : { t: "galat", kode: h.galat.kode, pesan: h.galat.pesan },
+      );
+    });
+    return () => {
+      batal = true;
+    };
+  }, [diRumah, akun, ustadId, mapelId]);
+
+  const biayaTransport =
+    diRumah && transport.t === "siap" ? transport.data.biaya : null;
+  // Kelas di rumah baru bisa dikirim setelah biaya transportnya diketahui.
+  const biayaSiap =
+    tarifPerSesi !== null && (!diRumah || transport.t === "siap");
 
   const {
     register,
@@ -91,30 +124,74 @@ export function FormPendaftaran({
   }
 
   function periksa(data: DataPendaftaran) {
+    if (!biayaSiap) return;
     setGalatKirim(null);
+    setBiayaBerubah(false);
     setDiperiksa(data);
   }
 
   async function kirim() {
-    if (!diperiksa || sedangKirim.current) return;
+    if (!diperiksa || sedangKirim.current || tarifPerSesi === null) return;
     sedangKirim.current = true;
     setGalatKirim(null);
     setMengirim(true);
     try {
-      setHasil(await kirimPendaftaran(diperiksa));
-    } catch (e) {
-      if (e instanceof GalatPendaftaran && e.kode === "duplikat") {
-        // Tampilan "sudah terdaftar" muncul sendiri dari data yang tersimpan.
-        setDiperiksa(null);
-      } else {
-        setGalatKirim(
-          "Pendaftaran belum terkirim. Periksa koneksi internet lalu coba lagi.",
-        );
+      const h = await kirimPendaftaran({
+        kelasId: diperiksa.kelasId,
+        catatan: diperiksa.catatan,
+        biayaDisetujui: { tarifKelas: tarifPerSesi, transport: biayaTransport },
+      });
+      if (h.ok) {
+        setHasil(h.data);
+        // Jumlah kursi dan status di halaman ikut diperbarui dari server.
+        router.refresh();
+        return;
       }
+      if (h.galat.kode === "biaya_berubah" && h.biayaTerkini) {
+        // Murid harus melihat dan menyetujui biaya terbaru sebelum mengirim lagi.
+        setTarifPerSesi(h.biayaTerkini.tarifKelas);
+        if (h.biayaTerkini.transport) {
+          setTransport({ t: "siap", data: h.biayaTerkini.transport });
+        }
+        setValue("setujuBiaya", false as never);
+        setBiayaBerubah(true);
+        setDiperiksa(null);
+        return;
+      }
+      if (h.galat.kode === "duplikat") {
+        setDiperiksa(null);
+        router.refresh();
+      }
+      setGalatKirim(h.galat.pesan);
     } finally {
       sedangKirim.current = false;
       setMengirim(false);
     }
+  }
+
+  if (akun !== "murid") {
+    return (
+      <div className="rounded-xl border bg-card p-6">
+        <h2 className="text-2xl font-semibold">
+          {akun === "tamu"
+            ? "Masuk dulu untuk mendaftar"
+            : "Pendaftaran kelas hanya untuk akun murid"}
+        </h2>
+        <p className="mt-2 text-muted-foreground">
+          {akun === "tamu"
+            ? "Pendaftaran tersimpan di akun murid Anda, agar statusnya bisa dipantau di Kelas Saya."
+            : "Anda masuk sebagai ustad atau admin. Keluar lalu masuk dengan akun murid untuk mendaftar."}
+        </p>
+        {akun === "tamu" && (
+          <Link
+            href={`/masuk?ke=${encodeURIComponent(`/kelas/${kelasId}/daftar`)}`}
+            className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary/90"
+          >
+            Masuk untuk mendaftar
+          </Link>
+        )}
+      </div>
+    );
   }
 
   const terdaftar = hasil ?? sudahAda;
@@ -182,6 +259,7 @@ export function FormPendaftaran({
         catatan={diperiksa.catatan}
         tarifPerSesi={tarifPerSesi}
         diRumah={diRumah}
+        biayaTransport={biayaTransport}
         mengirim={mengirim}
         galat={galatKirim}
         onKirim={kirim}
@@ -247,6 +325,22 @@ export function FormPendaftaran({
         </div>
       </div>
 
+      {diRumah && <InfoTransport status={transport} />}
+      {tarifPerSesi === null && (
+        <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-destructive">
+          Tarif kelas ini belum diatur, jadi belum bisa didaftari. Hubungi
+          admin.
+        </p>
+      )}
+      {biayaBerubah && (
+        <p
+          role="alert"
+          className="rounded-lg border border-accent bg-accent/30 px-4 py-3"
+        >
+          Biaya kelas berubah sejak halaman ini dibuka. Periksa biaya terbaru di
+          bawah, lalu centang persetujuan lagi.
+        </p>
+      )}
       {galatKirim && (
         <p
           role="alert"
@@ -257,7 +351,7 @@ export function FormPendaftaran({
       )}
 
       <PersetujuanKirim
-        setuju={setuju}
+        setuju={setuju && biayaSiap}
         inputProps={register("setujuBiaya")}
         galat={errors.setujuBiaya?.message}
         teksTombol="Periksa pendaftaran"
@@ -271,8 +365,17 @@ export function FormPendaftaran({
             ) : (
               <>Saya setuju dengan tarif kelas ini</>
             )}
-            {diRumah && " ditambah biaya transport sesuai jarak"}, dan mengerti
-            bahwa pendaftaran perlu disetujui dulu.
+            {diRumah &&
+              (biayaTransport !== null ? (
+                <>
+                  {" "}
+                  ditambah biaya transport{" "}
+                  <strong>{formatRupiah(biayaTransport)}</strong>
+                </>
+              ) : (
+                " ditambah biaya transport sesuai jarak"
+              ))}
+            , dan mengerti bahwa pendaftaran perlu disetujui dulu.
           </>
         }
       />
@@ -286,6 +389,7 @@ function KonfirmasiPendaftaran({
   catatan,
   tarifPerSesi,
   diRumah,
+  biayaTransport,
   mengirim,
   galat,
   onKirim,
@@ -296,6 +400,7 @@ function KonfirmasiPendaftaran({
   catatan: string;
   tarifPerSesi: number | null;
   diRumah: boolean;
+  biayaTransport: number | null;
   mengirim: boolean;
   galat: string | null;
   onKirim: () => void;
@@ -332,7 +437,11 @@ function KonfirmasiPendaftaran({
             (tarifPerSesi !== null
               ? `${formatRupiah(tarifPerSesi)} per sesi`
               : "Sesuai tarif kelas") +
-            (diRumah ? ", ditambah biaya transport sesuai jarak" : "")
+            (diRumah
+              ? biayaTransport !== null
+                ? `, ditambah transport ${formatRupiah(biayaTransport)}`
+                : ", ditambah biaya transport sesuai jarak"
+              : "")
           }
           tebal
         />
@@ -405,4 +514,47 @@ const waktuKirim = new Intl.DateTimeFormat("id-ID", {
 
 function formatWaktuKirim(iso: string) {
   return `${waktuKirim.format(new Date(iso))} WIB`;
+}
+
+function InfoTransport({ status }: { status: StatusTransport }) {
+  if (status.t === "memuat") {
+    return (
+      <p role="status" className="rounded-lg bg-muted px-4 py-3 text-sm">
+        Menghitung biaya transport dari lokasi ustad ke rumah Anda…
+      </p>
+    );
+  }
+  if (status.t === "galat") {
+    return (
+      <p
+        role="alert"
+        className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-destructive"
+      >
+        {status.kode === "lokasi_rumah_kosong" ? (
+          <>
+            Lokasi rumah Anda belum tersimpan, jadi biaya transport belum bisa
+            dihitung.{" "}
+            <Link
+              href="/kelas-saya/lokasi-rumah"
+              className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4"
+            >
+              Tandai lokasi rumah
+            </Link>
+            , lalu kembali ke halaman ini.
+          </>
+        ) : (
+          status.pesan
+        )}
+      </p>
+    );
+  }
+  const { jarakKm, tarifPerKm, biaya } = status.data;
+  return (
+    <p className="rounded-lg bg-secondary px-4 py-3 text-sm">
+      Biaya transport: <strong>{formatRupiah(biaya)}</strong> per pertemuan (
+      {jarakKm.toLocaleString("id-ID", { maximumFractionDigits: 1 })} km ×{" "}
+      {formatRupiah(tarifPerKm)} per km, jarak garis lurus dari lokasi ustad ke
+      rumah Anda).
+    </p>
+  );
 }

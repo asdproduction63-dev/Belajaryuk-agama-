@@ -38,9 +38,6 @@ async function IsiDaftarMurid() {
           Murid yang mendaftar ke kelas Anda, dikelompokkan per kelas. Saring
           menurut kelas, status, nama, atau wilayah.
         </p>
-        <p className="mt-4 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-          Halaman ini masih menampilkan data contoh.
-        </p>
       </div>
 
       {/* Filter kelas & status dibaca dari URL, jadi dirender di browser di dalam Suspense. */}

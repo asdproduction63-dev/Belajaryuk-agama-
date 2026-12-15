@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,8 +20,8 @@ import {
 
 // Tombol "Unggah bukti bayar" + modal untuk satu tagihan yang belum dibayar. Memakai <dialog>
 // bawaan browser: fokus terkunci di dalam modal, Esc menutup, dan fokus kembali ke tombol.
-// Sebelum backend ada, bukti disimpan tiruan (kirimBuktiBayar) dan status tagihan berubah
-// menjadi Menunggu verifikasi.
+// Bukti dikirim ke POST /api/pembayaran/:id/bukti; status tagihan lalu menjadi Menunggu
+// verifikasi dan data halaman dimuat ulang dari server.
 export function ModalBuktiBayar({
   pendaftaranId,
   judulKelas,
@@ -31,6 +32,7 @@ export function ModalBuktiBayar({
   tagihan: Tagihan;
 }) {
   const id = useId();
+  const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const inputBerkas = useRef<HTMLInputElement>(null);
   const [berkas, setBerkas] = useState<File | null>(null);
@@ -96,23 +98,23 @@ export function ModalBuktiBayar({
     setMengirim(true);
     setGalatKirim(null);
     try {
-      await kirimBuktiBayar({
-        pendaftaranId,
-        jenis: tagihan.jenis,
-        namaBerkas: berkas.name,
+      const hasil = await kirimBuktiBayar({
+        pembayaranId: tagihan.id,
+        berkas,
         catatan: hasilCatatan.data,
       });
+      if (!hasil.ok) {
+        setGalatKirim(hasil.galat.pesan);
+        if (hasil.galat.kode === "sudah_dibayar") router.refresh();
+        return;
+      }
       dialog.current?.close();
+      // Muat ulang data Kelas Saya dari server agar status tagihan berubah.
+      router.refresh();
       // Tombol unggah hilang karena status tagihan berubah; pindahkan fokus ke bagian
       // Pembayaran kartu ini agar pengguna keyboard dan pembaca layar tidak kehilangan posisi.
       requestAnimationFrame(() =>
         document.getElementById(`pembayaran-${pendaftaranId}`)?.focus(),
-      );
-    } catch (err) {
-      setGalatKirim(
-        err instanceof Error
-          ? err.message
-          : "Bukti belum terkirim. Periksa koneksi lalu coba lagi.",
       );
     } finally {
       setMengirim(false);

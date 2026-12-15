@@ -1,4 +1,4 @@
-import type { Mapel } from "@/lib/mock/katalog";
+import type { Mapel } from "@/lib/tipe-katalog";
 
 export type RingkasanMapel = {
   mapel: Mapel;

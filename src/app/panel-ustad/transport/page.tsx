@@ -9,7 +9,7 @@ import { LabelStatus } from "@/components/pendaftaran/label-status";
 import { PetaRute } from "@/components/panel-ustad/peta-rute";
 import { RincianTransport } from "@/components/peta/rincian-transport";
 import { formatRentangJadwal } from "@/lib/format";
-import { transportPrivat } from "@/lib/panel-ustad";
+import { transportPrivatUstad } from "@/lib/data/transport-ustad";
 
 export const metadata: Metadata = {
   title: "Transport Privat · Panel Ustad",
@@ -36,7 +36,7 @@ export default function HalamanTransportPrivat() {
 async function IsiTransportPrivat() {
   const akses = await aksesPanelUstad();
   if (!akses.boleh) return <AksesDitolak alasan={akses.alasan} />;
-  const daftar = await transportPrivat(akses.ustadId);
+  const daftar = await transportPrivatUstad(akses.ustadId);
 
   return (
     <>
@@ -50,8 +50,9 @@ async function IsiTransportPrivat() {
           dengan tarif per km yang berlaku waktu itu.
         </p>
         <p className="mt-4 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-          Halaman ini masih menampilkan data contoh. Lokasi rumah murid hanya
-          terlihat oleh Anda, admin, dan murid itu sendiri.
+          Alamat dan peta rute rumah murid baru tampil setelah Anda menyetujui
+          pendaftarannya. Lokasi rumah murid hanya terlihat oleh Anda, admin,
+          dan murid itu sendiri.
         </p>
       </div>
 
@@ -63,7 +64,7 @@ async function IsiTransportPrivat() {
       ) : (
         <ul className="mt-8 space-y-4">
           {daftar.map((p) => (
-            <li key={p.id} id={p.id} className="scroll-mt-6">
+            <li key={p.pendaftaranId} id={p.pendaftaranId} className="scroll-mt-6">
               <article className="rounded-xl border bg-card p-5 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
@@ -84,36 +85,54 @@ async function IsiTransportPrivat() {
                         p.kelas.durasiMenit,
                       )}
                     </p>
+                    {p.murid.alamat && (
+                      <p className="mt-1 text-sm">Alamat: {p.murid.alamat}</p>
+                    )}
                   </div>
                   <LabelStatus status={p.status} />
                 </div>
 
                 <div className="mt-4 rounded-lg bg-secondary/60 p-4">
-                  <RincianTransport
-                    sifat="final"
-                    rincian={p.transport}
-                    tarifKelas={
-                      p.tarifPerSesi !== null
-                        ? {
-                            label: "Tarif kelas per sesi",
-                            nilai: p.tarifPerSesi,
-                          }
-                        : undefined
-                    }
-                  />
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Dihitung{" "}
-                    {waktuHitung.format(new Date(p.transport.dihitungPada))}.
-                    {p.status === "menunggu" &&
-                      " Pendaftaran ini masih menunggu keputusan Anda di Ringkasan."}
-                  </p>
+                  {p.transport.sumber === "tidak_bisa_dihitung" ? (
+                    <p className="text-sm">
+                      Biaya transport belum bisa dihitung karena{" "}
+                      {p.transport.alasan === "lokasi_murid_kosong"
+                        ? "lokasi rumah murid belum ditandai"
+                        : "titik lokasi Anda belum diisi"}
+                      . Hubungi admin untuk melengkapinya.
+                    </p>
+                  ) : (
+                    <>
+                      <RincianTransport
+                        sifat={
+                          p.transport.sumber === "tersimpan"
+                            ? "final"
+                            : "perkiraan"
+                        }
+                        rincian={p.transport}
+                        tarifKelas={{
+                          label: "Tarif kelas per sesi",
+                          nilai: p.tarifKelas,
+                        }}
+                      />
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {p.transport.sumber === "tersimpan"
+                          ? `Dikunci saat murid mendaftar, ${waktuHitung.format(new Date(p.transport.dihitungPada))}.`
+                          : "Perkiraan dengan tarif yang berlaku sekarang; pendaftaran ini tidak punya hitungan tersimpan."}
+                        {p.status === "menunggu" &&
+                          " Pendaftaran ini masih menunggu keputusan Anda di Ringkasan."}
+                      </p>
+                    </>
+                  )}
                 </div>
 
-                <PetaRute
-                  asal={p.transport.asal}
-                  tujuan={p.transport.tujuan}
-                  namaMurid={p.murid.nama}
-                />
+                {p.peta && (
+                  <PetaRute
+                    asal={p.peta.asal}
+                    tujuan={p.peta.tujuan}
+                    namaMurid={p.murid.nama}
+                  />
+                )}
               </article>
             </li>
           ))}

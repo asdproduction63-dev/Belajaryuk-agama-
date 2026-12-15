@@ -1,5 +1,4 @@
 import { NavPanel, type MenuPanel } from "@/components/panel/nav-panel";
-import { AlatUjiPeran } from "@/components/panel/alat-uji-peran";
 
 // Menu bertambah seiring halaman admin dibuat; hanya halaman yang sudah ada yang dicantumkan.
 const menu: MenuPanel[] = [
@@ -17,7 +16,7 @@ const menu: MenuPanel[] = [
   },
 ];
 
-// Kerangka Panel Admin: navigasi panel di atas, alat uji peran di bawah. Pemeriksaan akses
+// Kerangka Panel Admin: navigasi panel di atas. Pemeriksaan akses
 // dilakukan di tiap halaman (aksesPanelAdmin), bukan di sini: layout tidak menghentikan
 // halaman di bawahnya dirender.
 export default function LayoutPanelAdmin({
@@ -27,7 +26,6 @@ export default function LayoutPanelAdmin({
     <>
       <NavPanel label="Panel Admin" menu={menu} />
       <div className="flex flex-1 flex-col">{children}</div>
-      <AlatUjiPeran bawaan="admin" />
     </>
   );
 }
