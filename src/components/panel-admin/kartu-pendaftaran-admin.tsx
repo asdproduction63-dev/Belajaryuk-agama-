@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import type { PendaftaranMasukAdmin } from "@/lib/data/keputusan-pendaftaran";
-import { formatJadwal, formatRupiah } from "@/lib/format";
+import { RincianBiaya } from "@/components/biaya/rincian-biaya";
+import { formatJadwal } from "@/lib/format";
 import { labelModeKelas } from "@/lib/mock/katalog";
 import { cn } from "@/lib/utils";
 
@@ -47,7 +48,6 @@ export function KartuPendaftaranAdmin({
   const [galat, setGalat] = useState<string | null>(null);
   const status = data.status as keyof typeof labelStatus;
   const keRumah = data.kelas.mode === "privat_offline";
-  const total = data.tarifKelas + (data.transport?.biaya ?? 0);
   const sisaKursi = data.kelas.kapasitas - data.kelas.disetujui;
 
   async function kirim(isi: Aksi) {
@@ -122,23 +122,13 @@ export function KartuPendaftaranAdmin({
 
       <div className="mt-3 rounded-lg bg-muted/60 p-3">
         <p className="font-medium">Biaya per pertemuan</p>
-        <ul className="mt-1 space-y-0.5 text-sm">
-          <li>Tarif kelas: {formatRupiah(data.tarifKelas)}</li>
-          {keRumah &&
-            (data.transport ? (
-              <li>
-                Transport: {data.transport.jarakKm.toLocaleString("id-ID")} km ×{" "}
-                {formatRupiah(data.transport.tarifPerKm)}/km ={" "}
-                {formatRupiah(data.transport.biaya)}
-              </li>
-            ) : (
-              <li className="text-destructive">
-                Biaya transport belum dihitung: titik rumah murid atau ustad
-                belum ada.
-              </li>
-            ))}
-          <li className="font-semibold">Total: {formatRupiah(total)}</li>
-        </ul>
+        <RincianBiaya
+          className="mt-2"
+          ukuran="ringkas"
+          tarifKelas={data.tarifKelas}
+          keRumah={keRumah}
+          transport={data.transport}
+        />
       </div>
 
       {data.catatan && (

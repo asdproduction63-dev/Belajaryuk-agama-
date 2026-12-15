@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { kirimPendaftaran, pendaftaranMurid } from "@/lib/data/pendaftaran";
-import { muridSaatIni } from "@/lib/sesi";
+import { muridDariSesi } from "@/lib/api-pengguna";
 import { skemaKirimPendaftaran } from "@/lib/validasi/pendaftaran";
 
 const pesanGagal = {
@@ -35,17 +35,12 @@ function galat(status: number, kode: string, pesan: string, rincian?: unknown) {
 
 // POST /api/pendaftaran  body: { kelasId, catatan, setujuBiaya: true,
 //   biayaDisetujui: { tarifKelas, transport: number | null } }
-// → 201 { data } | 400 tidak valid | 401 belum masuk | 404 kelas
+// → 201 { data } | 400 tidak valid | 401 belum masuk | 403 bukan murid, nonaktif, atau wajib ganti password | 404 kelas
 //   | 409 duplikat/penuh/ditutup/lokasi_rumah_kosong/transport_tidak_bisa_dihitung
 //   | 409 biaya_berubah { rincian: { biayaTerkini } }
 export async function POST(request: Request) {
-  const murid = await muridSaatIni();
-  if (!murid)
-    return galat(
-      401,
-      "belum_masuk",
-      "Silakan masuk sebagai murid untuk mendaftar.",
-    );
+  const murid = await muridDariSesi();
+  if (!murid.ok) return murid.respons;
 
   let body: unknown;
   try {
@@ -83,15 +78,10 @@ export async function POST(request: Request) {
   return Response.json({ data: hasil.data }, { status: 201 });
 }
 
-// GET /api/pendaftaran → 200 { data: PendaftaranMurid[] } milik murid yang login | 401
+// GET /api/pendaftaran → 200 { data: PendaftaranMurid[] } milik murid yang login | 401 belum masuk | 403 bukan murid, nonaktif, atau wajib ganti password
 export async function GET() {
-  const murid = await muridSaatIni();
-  if (!murid)
-    return galat(
-      401,
-      "belum_masuk",
-      "Silakan masuk sebagai murid untuk melihat kelas Anda.",
-    );
+  const murid = await muridDariSesi();
+  if (!murid.ok) return murid.respons;
   const data = await pendaftaranMurid(murid.muridId);
   return Response.json(
     { data },

@@ -414,13 +414,38 @@ export type RincianBiaya = {
     asal: { lat: number; lng: number };
     tujuan: { lat: number; lng: number };
   } | null;
+  // Biaya per pertemuan dari angka yang dikunci saat mendaftar. Untuk kelas di rumah tanpa
+  // perhitungan transport (titik rumah belum ada) total tidak ditebak: lengkap = false dan
+  // total = null.
+  biayaPerPertemuan: {
+    tarifKelas: number;
+    biayaTransport: number | null;
+    total: number | null;
+    lengkap: boolean;
+  };
   // Tagihan dibuat admin setelah pendaftaran disetujui; kosong sebelum itu.
-  tagihan: {
-    jenis: JenisTagihan;
-    jumlah: number;
-    status: StatusBayar;
-    tanggalBayar: string | null;
-  }[];
+  tagihan: TagihanRincian[];
+  ringkasanTagihan: {
+    total: number;
+    lunas: number;
+    diperiksa: number;
+    belumDibayar: number;
+  };
+};
+
+export type TagihanRincian = {
+  // Dipakai endpoint unggah bukti dan verifikasi pembayaran.
+  id: string;
+  jenis: JenisTagihan;
+  jumlah: number;
+  status: StatusBayar;
+  tanggalBayar: string | null;
+  adaBukti: boolean;
+  // Diisi bila admin menolak bukti; murid perlu mengunggah ulang.
+  alasanBuktiDitolak: string | null;
+  diverifikasiPada: string | null;
+  // Catatan murid untuk admin. Tidak dikirim ke ustad (null).
+  catatanBukti: string | null;
 };
 
 // Siapa yang boleh melihat rincian biaya (termasuk koordinat) sebuah pendaftaran:
@@ -469,16 +494,42 @@ export async function rincianBiayaPendaftaran(
     .where(and(eq(pendaftaran.id, pendaftaranId), syarat));
   if (!b) return null;
 
-  const tagihan = await db
+  const barisTagihan = await db
     .select({
+      id: pembayaran.id,
       jenis: pembayaran.jenis,
       jumlah: pembayaran.jumlah,
       status: pembayaran.status,
       tanggalBayar: pembayaran.tanggalBayar,
+      buktiBayar: pembayaran.buktiBayar,
+      alasanBuktiDitolak: pembayaran.alasanBuktiDitolak,
+      diverifikasiPada: pembayaran.diverifikasiPada,
+      catatanBukti: pembayaran.catatanBukti,
     })
     .from(pembayaran)
     .where(eq(pembayaran.pendaftaranId, b.id))
     .orderBy(asc(pembayaran.jenis));
+
+  const bolehLihatCatatan = pengguna.peran !== "ustad";
+  const tagihan: TagihanRincian[] = barisTagihan.map((t) => ({
+    id: t.id,
+    jenis: t.jenis,
+    jumlah: t.jumlah,
+    status: t.status,
+    tanggalBayar: t.tanggalBayar?.toISOString() ?? null,
+    adaBukti: t.buktiBayar !== null,
+    alasanBuktiDitolak: t.alasanBuktiDitolak,
+    diverifikasiPada: t.diverifikasiPada?.toISOString() ?? null,
+    catatanBukti: bolehLihatCatatan ? t.catatanBukti : null,
+  }));
+  const jumlahDengan = (status: StatusBayar) =>
+    tagihan
+      .filter((t) => t.status === status)
+      .reduce((n, t) => n + t.jumlah, 0);
+
+  const keRumah = b.mode === "privat_offline";
+  const biayaTransport = keRumah ? (b.biayaTransport ?? null) : null;
+  const lengkap = !keRumah || biayaTransport !== null;
 
   return {
     pendaftaranId: b.id,
@@ -497,10 +548,19 @@ export async function rincianBiayaPendaftaran(
             tujuan: { lat: b.tujuanLat, lng: b.tujuanLng },
           }
         : null,
-    tagihan: tagihan.map((t) => ({
-      ...t,
-      tanggalBayar: t.tanggalBayar?.toISOString() ?? null,
-    })),
+    biayaPerPertemuan: {
+      tarifKelas: b.tarifKelas,
+      biayaTransport,
+      total: lengkap ? b.tarifKelas + (biayaTransport ?? 0) : null,
+      lengkap,
+    },
+    tagihan,
+    ringkasanTagihan: {
+      total: tagihan.reduce((n, t) => n + t.jumlah, 0),
+      lunas: jumlahDengan("lunas"),
+      diperiksa: jumlahDengan("menunggu_verifikasi"),
+      belumDibayar: jumlahDengan("belum_bayar"),
+    },
   };
 }
 

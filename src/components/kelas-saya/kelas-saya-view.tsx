@@ -21,9 +21,15 @@ import {
   semuaPendaftaran,
   snapshotPendaftaran,
   type HasilPendaftaran,
+  type StatusBayar,
   type StatusPendaftaran,
 } from "@/lib/pendaftaran";
-import { RincianTransport } from "@/components/peta/rincian-transport";
+import {
+  BadgeStatusBayar,
+  keteranganStatusBayar,
+} from "@/components/biaya/badge-status-bayar";
+import { RincianBiaya } from "@/components/biaya/rincian-biaya";
+import { RingkasanTagihan } from "./ringkasan-tagihan";
 import { StatusPembayaran } from "./status-pembayaran";
 import { TautanMeeting } from "./tautan-meeting";
 import { cn } from "@/lib/utils";
@@ -150,6 +156,24 @@ export function KelasSayaView({
           </div>
         ))}
       </dl>
+      <p className="mt-2 border-t pt-3 font-medium">Status pembayaran</p>
+      <dl className="mt-2 space-y-3 pb-2">
+        {(["belum_bayar", "menunggu_verifikasi", "lunas"] as StatusBayar[]).map(
+          (s) => (
+            <div
+              key={s}
+              className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3"
+            >
+              <dt className="sm:w-56 sm:shrink-0">
+                <BadgeStatusBayar status={s} />
+              </dt>
+              <dd className="text-sm text-muted-foreground">
+                {keteranganStatusBayar[s]}
+              </dd>
+            </div>
+          ),
+        )}
+      </dl>
     </details>
   );
 
@@ -208,6 +232,13 @@ export function KelasSayaView({
 
   return (
     <div className="mt-8 space-y-10">
+      <RingkasanTagihan
+        daftar={[...disetujui, ...selesai].map((b) => ({
+          pendaftaran: b.pendaftaran,
+          judulKelas: b.detail.kelas.judul,
+        }))}
+      />
+
       {penjelasanStatus}
 
       <nav aria-label="Ringkasan status" className="flex flex-wrap gap-2">
@@ -407,8 +438,9 @@ function KartuPendaftaran({
 
   return (
     <article
+      id={`pendaftaran-${p.id}`}
       className={cn(
-        "rounded-xl border bg-card p-5 sm:p-6",
+        "scroll-mt-6 rounded-xl border bg-card p-5 sm:p-6",
         disetujui && "border-primary/50",
         p.status === "ditolak" && "bg-muted/50",
       )}
@@ -470,42 +502,34 @@ function KartuPendaftaran({
         </p>
       )}
 
-      {diRumah && p.status !== "ditolak" && (
+      {p.status !== "ditolak" && (
         <section
           aria-label="Rincian biaya"
           className="mt-4 rounded-lg bg-secondary/60 p-4"
         >
           <p className="font-semibold">Rincian biaya per pertemuan</p>
-          {p.transport ? (
-            <>
-              <RincianTransport
-                className="mt-3"
-                sifat="final"
-                rincian={p.transport}
-                tarifKelas={
-                  detail.tarifPerSesi !== null
-                    ? {
-                        label: "Tarif kelas per sesi",
-                        nilai: detail.tarifPerSesi,
-                      }
-                    : undefined
-                }
-              />
-              <p className="mt-1 text-sm text-muted-foreground">
-                Dihitung {waktuKirim.format(new Date(p.transport.dihitungPada))}
-                .
-              </p>
-            </>
-          ) : (
-            <p className="mt-1 text-sm text-muted-foreground">
-              Biaya transport belum dihitung karena titik rumah belum ditandai.
-              Admin akan menghubungi Anda untuk memastikan alamat.
+          <RincianBiaya
+            className="mt-3"
+            tarifKelas={detail.tarifPerSesi}
+            keRumah={diRumah}
+            transport={p.transport}
+          />
+          {diRumah && (
+            <p className="mt-3 text-sm text-muted-foreground">
+              {p.transport
+                ? `Biaya transport final, dihitung ${waktuKirim.format(new Date(p.transport.dihitungPada))} dengan tarif yang berlaku waktu itu.`
+                : "Admin akan menghubungi Anda untuk memastikan alamat rumah."}
             </p>
           )}
         </section>
       )}
 
-      <StatusPembayaran tagihan={p.tagihan} statusPendaftaran={p.status} />
+      <StatusPembayaran
+        pendaftaranId={p.id}
+        judulKelas={kelas.judul}
+        tagihan={p.tagihan}
+        statusPendaftaran={p.status}
+      />
 
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         {disetujui && kelas.linkMeeting && (

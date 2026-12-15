@@ -5,6 +5,7 @@ import { AlatUjiPeran } from "@/components/panel/alat-uji-peran";
 const menu: MenuPanel[] = [
   { href: "/panel-admin", label: "Ringkasan" },
   { href: "/panel-admin/pendaftaran", label: "Pendaftaran" },
+  { href: "/panel-admin/rekap", label: "Rekap" },
   { href: "/panel-admin/ustad", label: "Ustad & tarif", pendek: "Ustad" },
   { href: "/panel-admin/murid", label: "Murid" },
   { href: "/panel-admin/kelas", label: "Kelas" },

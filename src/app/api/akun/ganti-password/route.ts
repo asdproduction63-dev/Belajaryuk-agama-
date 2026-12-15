@@ -5,7 +5,10 @@ import { db } from "@/db";
 import { users } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { penggunaSaatIni } from "@/lib/sesi";
-import { skemaGantiPassword } from "@/lib/validasi/akun";
+import {
+  passwordSamaDenganEmail,
+  skemaGantiPassword,
+} from "@/lib/validasi/akun";
 
 const tanpaCache = { "Cache-Control": "private, no-store" };
 const galat = (
@@ -50,6 +53,17 @@ export async function POST(request: Request) {
       "Periksa lagi isian password.",
       hasil.error.flatten().fieldErrors as Record<string, string[]>,
     );
+  }
+
+  const sesi = await auth.api.getSession({ headers: await headers() });
+  if (
+    sesi &&
+    passwordSamaDenganEmail(hasil.data.passwordBaru, sesi.user.email)
+  ) {
+    const pesan = "Password tidak boleh sama dengan email Anda.";
+    return galat(400, "parameter_tidak_valid", pesan, {
+      passwordBaru: [pesan],
+    });
   }
 
   try {

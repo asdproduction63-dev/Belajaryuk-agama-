@@ -21,11 +21,13 @@ export default async function HalamanKelasSaya() {
         </h1>
         <p className="mt-3 text-lg text-muted-foreground">
           Jadwal kelas yang sudah disetujui, pendaftaran yang masih menunggu,
-          dan riwayat Anda.
+          tagihan, dan riwayat Anda.
         </p>
         <p className="mt-4 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-          Masuk akun murid belum tersedia. Halaman ini menampilkan beberapa
-          pendaftaran contoh ditambah pendaftaran yang Anda buat di browser ini.
+          Halaman ini masih memakai data contoh: beberapa pendaftaran bawaan
+          ditambah pendaftaran yang Anda buat di browser ini. Pendaftaran dan
+          tagihan asli dari akun murid Anda akan tampil di sini setelah
+          tersambung ke server.
         </p>
       </div>
 

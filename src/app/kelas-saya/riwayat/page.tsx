@@ -22,8 +22,9 @@ export default async function HalamanRiwayatKelas() {
           Kelas yang sudah selesai dan pendaftaran yang ditolak.
         </p>
         <p className="mt-4 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-          Masuk akun murid belum tersedia. Halaman ini menampilkan pendaftaran
-          contoh ditambah pendaftaran yang Anda buat di browser ini.
+          Halaman ini masih memakai data contoh ditambah pendaftaran yang Anda
+          buat di browser ini. Riwayat asli akun murid Anda tampil di sini
+          setelah tersambung ke server.
         </p>
       </div>
 

@@ -1,0 +1,1975 @@
+{
+  "id": "ab43f819-afd6-44fc-834e-5de94ec0c8ac",
+  "prevId": "7bbf7089-1d31-447e-a644-e2417809782e",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.akun_auth": {
+      "name": "akun_auth",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()::text"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "provider_id": {
+          "name": "provider_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password": {
+          "name": "password",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "access_token": {
+          "name": "access_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "refresh_token": {
+          "name": "refresh_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id_token": {
+          "name": "id_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "access_token_expires_at": {
+          "name": "access_token_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "refresh_token_expires_at": {
+          "name": "refresh_token_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "akun_auth_user_id_idx": {
+          "name": "akun_auth_user_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "akun_auth_provider_unik": {
+          "name": "akun_auth_provider_unik",
+          "columns": [
+            {
+              "expression": "provider_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "account_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "akun_auth_user_id_users_id_fk": {
+          "name": "akun_auth_user_id_users_id_fk",
+          "tableFrom": "akun_auth",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.berkas_bukti_bayar": {
+      "name": "berkas_bukti_bayar",
+      "schema": "",
+      "columns": {
+        "pembayaran_id": {
+          "name": "pembayaran_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nama_berkas": {
+          "name": "nama_berkas",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipe": {
+          "name": "tipe",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ukuran": {
+          "name": "ukuran",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "isi": {
+          "name": "isi",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "diunggah_oleh": {
+          "name": "diunggah_oleh",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "berkas_bukti_bayar_pembayaran_id_pembayaran_id_fk": {
+          "name": "berkas_bukti_bayar_pembayaran_id_pembayaran_id_fk",
+          "tableFrom": "berkas_bukti_bayar",
+          "tableTo": "pembayaran",
+          "columnsFrom": [
+            "pembayaran_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "berkas_bukti_bayar_diunggah_oleh_users_id_fk": {
+          "name": "berkas_bukti_bayar_diunggah_oleh_users_id_fk",
+          "tableFrom": "berkas_bukti_bayar",
+          "tableTo": "users",
+          "columnsFrom": [
+            "diunggah_oleh"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "berkas_bukti_tipe_valid": {
+          "name": "berkas_bukti_tipe_valid",
+          "value": "\"berkas_bukti_bayar\".\"tipe\" in ('image/jpeg', 'image/png', 'image/webp', 'application/pdf')"
+        },
+        "berkas_bukti_ukuran_valid": {
+          "name": "berkas_bukti_ukuran_valid",
+          "value": "\"berkas_bukti_bayar\".\"ukuran\" between 1 and 2097152 and octet_length(\"berkas_bukti_bayar\".\"isi\") = \"berkas_bukti_bayar\".\"ukuran\""
+        },
+        "berkas_bukti_nama_valid": {
+          "name": "berkas_bukti_nama_valid",
+          "value": "char_length(btrim(\"berkas_bukti_bayar\".\"nama_berkas\")) between 1 and 200"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.kelas": {
+      "name": "kelas",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()::text"
+        },
+        "mapel_id": {
+          "name": "mapel_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ustad_id": {
+          "name": "ustad_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "judul": {
+          "name": "judul",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mode": {
+          "name": "mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "platform": {
+          "name": "platform",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "link_meeting": {
+          "name": "link_meeting",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mulai_pada": {
+          "name": "mulai_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "durasi_menit": {
+          "name": "durasi_menit",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kapasitas": {
+          "name": "kapasitas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'dibuka'"
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "diperbarui_pada": {
+          "name": "diperbarui_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "kelas_mulai_pada_idx": {
+          "name": "kelas_mulai_pada_idx",
+          "columns": [
+            {
+              "expression": "mulai_pada",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "kelas_mapel_id_idx": {
+          "name": "kelas_mapel_id_idx",
+          "columns": [
+            {
+              "expression": "mapel_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "kelas_ustad_jadwal_idx": {
+          "name": "kelas_ustad_jadwal_idx",
+          "columns": [
+            {
+              "expression": "ustad_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "mulai_pada",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "kelas_mapel_id_mapel_id_fk": {
+          "name": "kelas_mapel_id_mapel_id_fk",
+          "tableFrom": "kelas",
+          "tableTo": "mapel",
+          "columnsFrom": [
+            "mapel_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "kelas_ustad_id_ustad_profiles_id_fk": {
+          "name": "kelas_ustad_id_ustad_profiles_id_fk",
+          "tableFrom": "kelas",
+          "tableTo": "ustad_profiles",
+          "columnsFrom": [
+            "ustad_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "kelas_mode_valid": {
+          "name": "kelas_mode_valid",
+          "value": "\"kelas\".\"mode\" in ('online_grup', 'privat_online', 'privat_offline')"
+        },
+        "kelas_platform_valid": {
+          "name": "kelas_platform_valid",
+          "value": "\"kelas\".\"platform\" is null or \"kelas\".\"platform\" in ('zoom', 'google_meet')"
+        },
+        "kelas_status_valid": {
+          "name": "kelas_status_valid",
+          "value": "\"kelas\".\"status\" in ('dibuka', 'penuh', 'selesai')"
+        },
+        "kelas_judul_valid": {
+          "name": "kelas_judul_valid",
+          "value": "char_length(btrim(\"kelas\".\"judul\")) between 3 and 120"
+        },
+        "kelas_durasi_valid": {
+          "name": "kelas_durasi_valid",
+          "value": "\"kelas\".\"durasi_menit\" > 0"
+        },
+        "kelas_kapasitas_valid": {
+          "name": "kelas_kapasitas_valid",
+          "value": "\"kelas\".\"kapasitas\" >= 1"
+        },
+        "kelas_privat_satu_murid": {
+          "name": "kelas_privat_satu_murid",
+          "value": "\"kelas\".\"mode\" = 'online_grup' or \"kelas\".\"kapasitas\" = 1"
+        },
+        "kelas_link_meeting_valid": {
+          "name": "kelas_link_meeting_valid",
+          "value": "\"kelas\".\"link_meeting\" is null or (char_length(\"kelas\".\"link_meeting\") <= 500 and (\n        (\"kelas\".\"platform\" = 'zoom' and \"kelas\".\"link_meeting\" ~ '^https://([a-z0-9-]+\\.)*zoom\\.us/[^[:space:]]+$')\n        or (\"kelas\".\"platform\" = 'google_meet' and \"kelas\".\"link_meeting\" ~ '^https://meet\\.google\\.com/[^[:space:]]+$')))"
+        },
+        "kelas_platform_sesuai_mode": {
+          "name": "kelas_platform_sesuai_mode",
+          "value": "(\"kelas\".\"mode\" = 'privat_offline' and \"kelas\".\"platform\" is null and \"kelas\".\"link_meeting\" is null) or (\"kelas\".\"mode\" <> 'privat_offline' and \"kelas\".\"platform\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.mapel": {
+      "name": "mapel",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nama": {
+          "name": "nama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "induk_id": {
+          "name": "induk_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deskripsi": {
+          "name": "deskripsi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "ikon": {
+          "name": "ikon",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "urutan": {
+          "name": "urutan",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "diperbarui_pada": {
+          "name": "diperbarui_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "mapel_induk_id_idx": {
+          "name": "mapel_induk_id_idx",
+          "columns": [
+            {
+              "expression": "induk_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mapel_nama_unik": {
+          "name": "mapel_nama_unik",
+          "columns": [
+            {
+              "expression": "lower(btrim(\"nama\"))",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "mapel_induk_id_mapel_id_fk": {
+          "name": "mapel_induk_id_mapel_id_fk",
+          "tableFrom": "mapel",
+          "tableTo": "mapel",
+          "columnsFrom": [
+            "induk_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "mapel_nama_valid": {
+          "name": "mapel_nama_valid",
+          "value": "char_length(btrim(\"mapel\".\"nama\")) between 2 and 60"
+        },
+        "mapel_bukan_induk_sendiri": {
+          "name": "mapel_bukan_induk_sendiri",
+          "value": "\"mapel\".\"induk_id\" is null or \"mapel\".\"induk_id\" <> \"mapel\".\"id\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.murid_profiles": {
+      "name": "murid_profiles",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()::text"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alamat": {
+          "name": "alamat",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "wilayah": {
+          "name": "wilayah",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "latitude": {
+          "name": "latitude",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "longitude": {
+          "name": "longitude",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "nama_wali": {
+          "name": "nama_wali",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status_aktif": {
+          "name": "status_aktif",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "diperbarui_pada": {
+          "name": "diperbarui_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "murid_profiles_user_id_users_id_fk": {
+          "name": "murid_profiles_user_id_users_id_fk",
+          "tableFrom": "murid_profiles",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "murid_profiles_user_id_unique": {
+          "name": "murid_profiles_user_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "user_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "murid_latitude_valid": {
+          "name": "murid_latitude_valid",
+          "value": "\"murid_profiles\".\"latitude\" is null or \"murid_profiles\".\"latitude\" between -90 and 90"
+        },
+        "murid_longitude_valid": {
+          "name": "murid_longitude_valid",
+          "value": "\"murid_profiles\".\"longitude\" is null or \"murid_profiles\".\"longitude\" between -180 and 180"
+        },
+        "murid_koordinat_lengkap": {
+          "name": "murid_koordinat_lengkap",
+          "value": "(\"murid_profiles\".\"latitude\" is null) = (\"murid_profiles\".\"longitude\" is null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.pembayaran": {
+      "name": "pembayaran",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()::text"
+        },
+        "pendaftaran_id": {
+          "name": "pendaftaran_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "jenis": {
+          "name": "jenis",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "jumlah": {
+          "name": "jumlah",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'belum_bayar'"
+        },
+        "bukti_bayar": {
+          "name": "bukti_bayar",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tanggal_bayar": {
+          "name": "tanggal_bayar",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "catatan_bukti": {
+          "name": "catatan_bukti",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "alasan_bukti_ditolak": {
+          "name": "alasan_bukti_ditolak",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "diverifikasi_oleh": {
+          "name": "diverifikasi_oleh",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "diverifikasi_pada": {
+          "name": "diverifikasi_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "diperbarui_pada": {
+          "name": "diperbarui_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "pembayaran_menunggu_verifikasi_idx": {
+          "name": "pembayaran_menunggu_verifikasi_idx",
+          "columns": [
+            {
+              "expression": "tanggal_bayar",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"pembayaran\".\"status\" = 'menunggu_verifikasi'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "pembayaran_pendaftaran_id_pendaftaran_id_fk": {
+          "name": "pembayaran_pendaftaran_id_pendaftaran_id_fk",
+          "tableFrom": "pembayaran",
+          "tableTo": "pendaftaran",
+          "columnsFrom": [
+            "pendaftaran_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "pembayaran_diverifikasi_oleh_users_id_fk": {
+          "name": "pembayaran_diverifikasi_oleh_users_id_fk",
+          "tableFrom": "pembayaran",
+          "tableTo": "users",
+          "columnsFrom": [
+            "diverifikasi_oleh"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "pembayaran_jenis_unik": {
+          "name": "pembayaran_jenis_unik",
+          "nullsNotDistinct": false,
+          "columns": [
+            "pendaftaran_id",
+            "jenis"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "pembayaran_jenis_valid": {
+          "name": "pembayaran_jenis_valid",
+          "value": "\"pembayaran\".\"jenis\" in ('biaya_kelas', 'biaya_transport')"
+        },
+        "pembayaran_status_valid": {
+          "name": "pembayaran_status_valid",
+          "value": "\"pembayaran\".\"status\" in ('belum_bayar', 'menunggu_verifikasi', 'lunas')"
+        },
+        "pembayaran_jumlah_valid": {
+          "name": "pembayaran_jumlah_valid",
+          "value": "\"pembayaran\".\"jumlah\" >= 0"
+        },
+        "pembayaran_tanggal_wajib": {
+          "name": "pembayaran_tanggal_wajib",
+          "value": "\"pembayaran\".\"status\" = 'belum_bayar' or \"pembayaran\".\"tanggal_bayar\" is not null"
+        },
+        "pembayaran_bukti_wajib": {
+          "name": "pembayaran_bukti_wajib",
+          "value": "\"pembayaran\".\"status\" <> 'menunggu_verifikasi' or \"pembayaran\".\"bukti_bayar\" is not null"
+        },
+        "pembayaran_lunas_terverifikasi": {
+          "name": "pembayaran_lunas_terverifikasi",
+          "value": "\"pembayaran\".\"status\" <> 'lunas' or \"pembayaran\".\"diverifikasi_pada\" is not null"
+        },
+        "pembayaran_catatan_bukti_maks": {
+          "name": "pembayaran_catatan_bukti_maks",
+          "value": "\"pembayaran\".\"catatan_bukti\" is null or char_length(\"pembayaran\".\"catatan_bukti\") <= 200"
+        },
+        "pembayaran_alasan_bukti_valid": {
+          "name": "pembayaran_alasan_bukti_valid",
+          "value": "\"pembayaran\".\"alasan_bukti_ditolak\" is null or char_length(btrim(\"pembayaran\".\"alasan_bukti_ditolak\")) between 5 and 300"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.pendaftaran": {
+      "name": "pendaftaran",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()::text"
+        },
+        "kelas_id": {
+          "name": "kelas_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "murid_id": {
+          "name": "murid_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'menunggu'"
+        },
+        "catatan": {
+          "name": "catatan",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "alasan_ditolak": {
+          "name": "alasan_ditolak",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "disetujui_oleh": {
+          "name": "disetujui_oleh",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "diputuskan_pada": {
+          "name": "diputuskan_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tarif_kelas": {
+          "name": "tarif_kelas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "biaya_disetujui_pada": {
+          "name": "biaya_disetujui_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "diperbarui_pada": {
+          "name": "diperbarui_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "pendaftaran_aktif_unik": {
+          "name": "pendaftaran_aktif_unik",
+          "columns": [
+            {
+              "expression": "kelas_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "murid_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"pendaftaran\".\"status\" in ('menunggu', 'disetujui')",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "pendaftaran_murid_id_idx": {
+          "name": "pendaftaran_murid_id_idx",
+          "columns": [
+            {
+              "expression": "murid_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "pendaftaran_kelas_status_idx": {
+          "name": "pendaftaran_kelas_status_idx",
+          "columns": [
+            {
+              "expression": "kelas_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "pendaftaran_kelas_id_kelas_id_fk": {
+          "name": "pendaftaran_kelas_id_kelas_id_fk",
+          "tableFrom": "pendaftaran",
+          "tableTo": "kelas",
+          "columnsFrom": [
+            "kelas_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "pendaftaran_murid_id_murid_profiles_id_fk": {
+          "name": "pendaftaran_murid_id_murid_profiles_id_fk",
+          "tableFrom": "pendaftaran",
+          "tableTo": "murid_profiles",
+          "columnsFrom": [
+            "murid_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "pendaftaran_disetujui_oleh_users_id_fk": {
+          "name": "pendaftaran_disetujui_oleh_users_id_fk",
+          "tableFrom": "pendaftaran",
+          "tableTo": "users",
+          "columnsFrom": [
+            "disetujui_oleh"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "pendaftaran_status_valid": {
+          "name": "pendaftaran_status_valid",
+          "value": "\"pendaftaran\".\"status\" in ('menunggu', 'disetujui', 'ditolak', 'selesai')"
+        },
+        "pendaftaran_catatan_maks": {
+          "name": "pendaftaran_catatan_maks",
+          "value": "char_length(\"pendaftaran\".\"catatan\") <= 500"
+        },
+        "pendaftaran_alasan_ditolak_valid": {
+          "name": "pendaftaran_alasan_ditolak_valid",
+          "value": "(\"pendaftaran\".\"status\" <> 'ditolak' or char_length(btrim(coalesce(\"pendaftaran\".\"alasan_ditolak\", ''))) between 5 and 300) and (\"pendaftaran\".\"alasan_ditolak\" is null or char_length(\"pendaftaran\".\"alasan_ditolak\") <= 300)"
+        },
+        "pendaftaran_diputuskan_pada_ada": {
+          "name": "pendaftaran_diputuskan_pada_ada",
+          "value": "\"pendaftaran\".\"status\" = 'menunggu' or \"pendaftaran\".\"diputuskan_pada\" is not null"
+        },
+        "pendaftaran_tarif_kelas_valid": {
+          "name": "pendaftaran_tarif_kelas_valid",
+          "value": "\"pendaftaran\".\"tarif_kelas\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.pengaturan": {
+      "name": "pengaturan",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()::text"
+        },
+        "kunci": {
+          "name": "kunci",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nilai": {
+          "name": "nilai",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "keterangan": {
+          "name": "keterangan",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "diubah_oleh": {
+          "name": "diubah_oleh",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "diperbarui_pada": {
+          "name": "diperbarui_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "pengaturan_diubah_oleh_users_id_fk": {
+          "name": "pengaturan_diubah_oleh_users_id_fk",
+          "tableFrom": "pengaturan",
+          "tableTo": "users",
+          "columnsFrom": [
+            "diubah_oleh"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "pengaturan_kunci_unique": {
+          "name": "pengaturan_kunci_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "kunci"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "pengaturan_tarif_per_km_valid": {
+          "name": "pengaturan_tarif_per_km_valid",
+          "value": "\"pengaturan\".\"kunci\" <> 'tarif_per_km' or (\"pengaturan\".\"nilai\" ~ '^[0-9]{1,6}$' and \"pengaturan\".\"nilai\"::integer <= 100000)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.perhitungan_transport": {
+      "name": "perhitungan_transport",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()::text"
+        },
+        "pendaftaran_id": {
+          "name": "pendaftaran_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ustad_id": {
+          "name": "ustad_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "murid_id": {
+          "name": "murid_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "asal_latitude": {
+          "name": "asal_latitude",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "asal_longitude": {
+          "name": "asal_longitude",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tujuan_latitude": {
+          "name": "tujuan_latitude",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tujuan_longitude": {
+          "name": "tujuan_longitude",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "jarak_km": {
+          "name": "jarak_km",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tarif_per_km": {
+          "name": "tarif_per_km",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "biaya_transport": {
+          "name": "biaya_transport",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dihitung_pada": {
+          "name": "dihitung_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "diperbarui_pada": {
+          "name": "diperbarui_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "perhitungan_transport_murid_id_idx": {
+          "name": "perhitungan_transport_murid_id_idx",
+          "columns": [
+            {
+              "expression": "murid_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "perhitungan_transport_ustad_id_idx": {
+          "name": "perhitungan_transport_ustad_id_idx",
+          "columns": [
+            {
+              "expression": "ustad_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "perhitungan_transport_pendaftaran_id_pendaftaran_id_fk": {
+          "name": "perhitungan_transport_pendaftaran_id_pendaftaran_id_fk",
+          "tableFrom": "perhitungan_transport",
+          "tableTo": "pendaftaran",
+          "columnsFrom": [
+            "pendaftaran_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "perhitungan_transport_ustad_id_ustad_profiles_id_fk": {
+          "name": "perhitungan_transport_ustad_id_ustad_profiles_id_fk",
+          "tableFrom": "perhitungan_transport",
+          "tableTo": "ustad_profiles",
+          "columnsFrom": [
+            "ustad_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "perhitungan_transport_murid_id_murid_profiles_id_fk": {
+          "name": "perhitungan_transport_murid_id_murid_profiles_id_fk",
+          "tableFrom": "perhitungan_transport",
+          "tableTo": "murid_profiles",
+          "columnsFrom": [
+            "murid_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "perhitungan_transport_pendaftaran_id_unique": {
+          "name": "perhitungan_transport_pendaftaran_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "pendaftaran_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "perhitungan_jarak_valid": {
+          "name": "perhitungan_jarak_valid",
+          "value": "\"perhitungan_transport\".\"jarak_km\" >= 0"
+        },
+        "perhitungan_tarif_valid": {
+          "name": "perhitungan_tarif_valid",
+          "value": "\"perhitungan_transport\".\"tarif_per_km\" >= 0"
+        },
+        "perhitungan_biaya_valid": {
+          "name": "perhitungan_biaya_valid",
+          "value": "\"perhitungan_transport\".\"biaya_transport\" >= 0"
+        },
+        "perhitungan_koordinat_valid": {
+          "name": "perhitungan_koordinat_valid",
+          "value": "\"perhitungan_transport\".\"asal_latitude\" between -90 and 90 and \"perhitungan_transport\".\"tujuan_latitude\" between -90 and 90\n        and \"perhitungan_transport\".\"asal_longitude\" between -180 and 180 and \"perhitungan_transport\".\"tujuan_longitude\" between -180 and 180"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.riwayat_tarif_transport": {
+      "name": "riwayat_tarif_transport",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()::text"
+        },
+        "tarif_per_km": {
+          "name": "tarif_per_km",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tarif_sebelumnya": {
+          "name": "tarif_sebelumnya",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "berlaku_mulai": {
+          "name": "berlaku_mulai",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "diubah_oleh": {
+          "name": "diubah_oleh",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "riwayat_tarif_berlaku_idx": {
+          "name": "riwayat_tarif_berlaku_idx",
+          "columns": [
+            {
+              "expression": "berlaku_mulai",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "riwayat_tarif_transport_diubah_oleh_users_id_fk": {
+          "name": "riwayat_tarif_transport_diubah_oleh_users_id_fk",
+          "tableFrom": "riwayat_tarif_transport",
+          "tableTo": "users",
+          "columnsFrom": [
+            "diubah_oleh"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "riwayat_tarif_valid": {
+          "name": "riwayat_tarif_valid",
+          "value": "\"riwayat_tarif_transport\".\"tarif_per_km\" between 0 and 100000 and (\"riwayat_tarif_transport\".\"tarif_sebelumnya\" is null or \"riwayat_tarif_transport\".\"tarif_sebelumnya\" between 0 and 100000)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.sesi_auth": {
+      "name": "sesi_auth",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()::text"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token": {
+          "name": "token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ip_address": {
+          "name": "ip_address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "user_agent": {
+          "name": "user_agent",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "sesi_auth_user_id_idx": {
+          "name": "sesi_auth_user_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "sesi_auth_user_id_users_id_fk": {
+          "name": "sesi_auth_user_id_users_id_fk",
+          "tableFrom": "sesi_auth",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "sesi_auth_token_unique": {
+          "name": "sesi_auth_token_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "token"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.users": {
+      "name": "users",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()::text"
+        },
+        "nama": {
+          "name": "nama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email_terverifikasi": {
+          "name": "email_terverifikasi",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "foto": {
+          "name": "foto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'murid'"
+        },
+        "no_hp": {
+          "name": "no_hp",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "wajib_ganti_password": {
+          "name": "wajib_ganti_password",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "diperbarui_pada": {
+          "name": "diperbarui_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "users_email_unique": {
+          "name": "users_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "users_role_valid": {
+          "name": "users_role_valid",
+          "value": "\"users\".\"role\" in ('admin', 'ustad', 'murid')"
+        },
+        "users_email_valid": {
+          "name": "users_email_valid",
+          "value": "\"users\".\"email\" = lower(btrim(\"users\".\"email\")) and length(\"users\".\"email\") <= 254 and \"users\".\"email\" ~ '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$'"
+        },
+        "users_nama_valid": {
+          "name": "users_nama_valid",
+          "value": "length(btrim(\"users\".\"nama\")) between 3 and 100"
+        },
+        "users_no_hp_valid": {
+          "name": "users_no_hp_valid",
+          "value": "\"users\".\"no_hp\" is null or \"users\".\"no_hp\" ~ '^(\\+62|62|0)8[0-9]{7,12}$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.ustad_mapel": {
+      "name": "ustad_mapel",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()::text"
+        },
+        "ustad_id": {
+          "name": "ustad_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mapel_id": {
+          "name": "mapel_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mode": {
+          "name": "mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tarif_per_sesi": {
+          "name": "tarif_per_sesi",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "diperbarui_pada": {
+          "name": "diperbarui_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "ustad_mapel_mapel_id_idx": {
+          "name": "ustad_mapel_mapel_id_idx",
+          "columns": [
+            {
+              "expression": "mapel_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "ustad_mapel_ustad_id_ustad_profiles_id_fk": {
+          "name": "ustad_mapel_ustad_id_ustad_profiles_id_fk",
+          "tableFrom": "ustad_mapel",
+          "tableTo": "ustad_profiles",
+          "columnsFrom": [
+            "ustad_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "ustad_mapel_mapel_id_mapel_id_fk": {
+          "name": "ustad_mapel_mapel_id_mapel_id_fk",
+          "tableFrom": "ustad_mapel",
+          "tableTo": "mapel",
+          "columnsFrom": [
+            "mapel_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "ustad_mapel_unik": {
+          "name": "ustad_mapel_unik",
+          "nullsNotDistinct": false,
+          "columns": [
+            "ustad_id",
+            "mapel_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ustad_mapel_mode_valid": {
+          "name": "ustad_mapel_mode_valid",
+          "value": "\"ustad_mapel\".\"mode\" in ('online', 'offline', 'keduanya')"
+        },
+        "ustad_mapel_tarif_valid": {
+          "name": "ustad_mapel_tarif_valid",
+          "value": "\"ustad_mapel\".\"tarif_per_sesi\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.ustad_profiles": {
+      "name": "ustad_profiles",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()::text"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bio": {
+          "name": "bio",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "alamat": {
+          "name": "alamat",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "wilayah": {
+          "name": "wilayah",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "latitude": {
+          "name": "latitude",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "longitude": {
+          "name": "longitude",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status_aktif": {
+          "name": "status_aktif",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "diperbarui_pada": {
+          "name": "diperbarui_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "ustad_profiles_user_id_users_id_fk": {
+          "name": "ustad_profiles_user_id_users_id_fk",
+          "tableFrom": "ustad_profiles",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "ustad_profiles_user_id_unique": {
+          "name": "ustad_profiles_user_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "user_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ustad_latitude_valid": {
+          "name": "ustad_latitude_valid",
+          "value": "\"ustad_profiles\".\"latitude\" is null or \"ustad_profiles\".\"latitude\" between -90 and 90"
+        },
+        "ustad_longitude_valid": {
+          "name": "ustad_longitude_valid",
+          "value": "\"ustad_profiles\".\"longitude\" is null or \"ustad_profiles\".\"longitude\" between -180 and 180"
+        },
+        "ustad_koordinat_lengkap": {
+          "name": "ustad_koordinat_lengkap",
+          "value": "(\"ustad_profiles\".\"latitude\" is null) = (\"ustad_profiles\".\"longitude\" is null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.verifikasi_auth": {
+      "name": "verifikasi_auth",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()::text"
+        },
+        "identifier": {
+          "name": "identifier",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "verifikasi_auth_identifier_idx": {
+          "name": "verifikasi_auth_identifier_idx",
+          "columns": [
+            {
+              "expression": "identifier",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

@@ -19,6 +19,7 @@ import {
   kelas,
   mapel,
   muridProfiles,
+  pembayaran,
   pendaftaran,
   perhitunganTransport,
   users,
@@ -207,7 +208,9 @@ export type KodeGagalKeputusan =
   | "murid_nonaktif"
   | "batas_batal_lewat"
   // Murid sudah mendaftar lagi ke kelas ini setelah ditolak.
-  | "duplikat";
+  | "duplikat"
+  // Batalkan persetujuan padahal murid sudah mengirim bukti atau tagihannya lunas.
+  | "sudah_ada_pembayaran";
 
 export type HasilKeputusan =
   | {
@@ -267,6 +270,7 @@ export async function putuskanPendaftaran(
           status: pendaftaran.status,
           muridId: pendaftaran.muridId,
           diputuskanPada: pendaftaran.diputuskanPada,
+          tarifKelas: pendaftaran.tarifKelas,
           muridAktif: muridProfiles.statusAktif,
         })
         .from(pendaftaran)
@@ -300,6 +304,22 @@ export async function putuskanPendaftaran(
               ),
             );
           if (terisi >= k.kapasitas) return gagal("penuh");
+        }
+        if (p.status === "disetujui") {
+          // Tagihan ikut dibatalkan, kecuali murid sudah membayar (bukti dikirim atau lunas):
+          // itu harus diluruskan admin di Pembayaran lebih dulu.
+          const [dibayar] = await tx
+            .select({ id: pembayaran.id })
+            .from(pembayaran)
+            .where(
+              and(
+                eq(pembayaran.pendaftaranId, p.id),
+                ne(pembayaran.status, "belum_bayar"),
+              ),
+            )
+            .limit(1);
+          if (dibayar) return gagal("sudah_ada_pembayaran");
+          await tx.delete(pembayaran).where(eq(pembayaran.pendaftaranId, p.id));
         }
       } else {
         if (p.status !== "menunggu") return gagal("sudah_diputuskan");
@@ -351,6 +371,37 @@ export async function putuskanPendaftaran(
           alasanDitolak: pendaftaran.alasanDitolak,
           diputuskanPada: pendaftaran.diputuskanPada,
         });
+
+      if (keputusan.aksi === "setujui") {
+        // Tagihan dibuat saat disetujui, dari biaya yang dikunci saat mendaftar: biaya kelas,
+        // ditambah biaya transport bila kelas di rumah dan jaraknya sudah dihitung. Trigger
+        // pembayaran_nominal_sesuai memastikan nominalnya sama dengan angka terkunci.
+        const [transport] = await tx
+          .select({ biaya: perhitunganTransport.biayaTransport })
+          .from(perhitunganTransport)
+          .where(eq(perhitunganTransport.pendaftaranId, p.id));
+        await tx
+          .insert(pembayaran)
+          .values([
+            {
+              pendaftaranId: p.id,
+              jenis: "biaya_kelas" as const,
+              jumlah: p.tarifKelas,
+            },
+            ...(transport
+              ? [
+                  {
+                    pendaftaranId: p.id,
+                    jenis: "biaya_transport" as const,
+                    jumlah: transport.biaya,
+                  },
+                ]
+              : []),
+          ])
+          .onConflictDoNothing({
+            target: [pembayaran.pendaftaranId, pembayaran.jenis],
+          });
+      }
       return {
         ok: true,
         data: {

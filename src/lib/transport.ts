@@ -24,15 +24,46 @@ export type RincianTransport = {
   biaya: number;
 };
 
+export const TARIF_PER_KM_MAKS = 100000;
+
+function titikValid(t: Titik) {
+  return (
+    Number.isFinite(t.lat) &&
+    Number.isFinite(t.lng) &&
+    Math.abs(t.lat) <= 90 &&
+    Math.abs(t.lng) <= 180
+  );
+}
+
 // Jarak dibulatkan ke 0,1 km lebih dulu, lalu biaya = jarak × tarif. Dengan begitu
 // perkalian yang tampil di rincian (mis. 7,3 km × Rp15.000) selalu cocok dengan totalnya.
+// Dihitung dengan bilangan bulat (jarak dalam 0,1 km) agar tidak ada selisih pecahan
+// desimal; biaya dibulatkan ke rupiah terdekat. Masukan tidak valid dilempar sebagai
+// RangeError, karena hasilnya bisa dikunci ke database dan tidak boleh berisi NaN.
+// Tarif mengikuti batas di tabel pengaturan (0 sampai TARIF_PER_KM_MAKS, bilangan bulat).
 export function hitungTransport(
   ustad: Titik,
   rumah: Titik,
   tarifPerKm = TARIF_PER_KM_BAWAAN,
 ): RincianTransport {
-  const jarakKm = Math.round(jarakHaversineKm(ustad, rumah) * 10) / 10;
-  return { jarakKm, tarifPerKm, biaya: Math.round(jarakKm * tarifPerKm) };
+  if (!titikValid(ustad) || !titikValid(rumah)) {
+    throw new RangeError("Koordinat ustad atau rumah tidak valid.");
+  }
+  if (
+    !Number.isSafeInteger(tarifPerKm) ||
+    tarifPerKm < 0 ||
+    tarifPerKm > TARIF_PER_KM_MAKS
+  ) {
+    throw new RangeError(
+      `Tarif per km harus bilangan bulat 0 sampai ${TARIF_PER_KM_MAKS}.`,
+    );
+  }
+  const persepuluhKm = Math.round(jarakHaversineKm(ustad, rumah) * 10);
+  return {
+    jarakKm: persepuluhKm / 10,
+    tarifPerKm,
+    biaya: Math.round((persepuluhKm * tarifPerKm) / 10),
+  };
 }
 
 export function formatKm(km: number) {

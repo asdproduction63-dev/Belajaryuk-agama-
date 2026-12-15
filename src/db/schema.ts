@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
   boolean,
+  customType,
   check,
   index,
   integer,
@@ -52,6 +53,19 @@ export const users = pgTable(
   },
   (t) => [
     check("users_role_valid", sql`${t.role} in ('admin', 'ustad', 'murid')`),
+    // Sama dengan skemaEmail di src/lib/validasi/umum.ts: disimpan huruf kecil tanpa spasi,
+    // sehingga email unik tanpa membedakan huruf besar/kecil.
+    check(
+      "users_email_valid",
+      sql`${t.email} = lower(btrim(${t.email})) and length(${t.email}) <= 254 and ${t.email} ~ '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$'`,
+    ),
+    // Sama dengan skemaNama: 3 sampai 100 huruf setelah spasi tepi dibuang.
+    check("users_nama_valid", sql`length(btrim(${t.nama})) between 3 and 100`),
+    // Sama dengan skemaTelepon setelah rapikanTelepon: nomor HP Indonesia tanpa spasi/minus.
+    check(
+      "users_no_hp_valid",
+      sql`${t.noHp} is null or ${t.noHp} ~ '^(\\+62|62|0)8[0-9]{7,12}$'`,
+    ),
   ],
 );
 
@@ -447,8 +461,18 @@ export const pembayaran = pgTable(
       .$type<StatusBayar>()
       .notNull()
       .default("belum_bayar"),
+    // Alamat internal berkas bukti (endpoint yang memeriksa hak akses), bukan URL publik.
+    // Isi berkasnya ada di tabel berkas_bukti_bayar.
     buktiBayar: text("bukti_bayar"),
     tanggalBayar: timestamp("tanggal_bayar", { withTimezone: true }),
+    // Catatan murid saat mengunggah bukti (mis. nama pemilik rekening pengirim).
+    catatanBukti: text("catatan_bukti"),
+    // Diisi admin saat bukti ditolak; status kembali belum_bayar agar murid mengunggah ulang.
+    alasanBuktiDitolak: text("alasan_bukti_ditolak"),
+    diverifikasiOleh: text("diverifikasi_oleh").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    diverifikasiPada: timestamp("diverifikasi_pada", { withTimezone: true }),
     ...kolomWaktu,
   },
   (t) => [
@@ -467,6 +491,68 @@ export const pembayaran = pgTable(
     check(
       "pembayaran_tanggal_wajib",
       sql`${t.status} = 'belum_bayar' or ${t.tanggalBayar} is not null`,
+    ),
+    // Bukti yang sedang diperiksa harus ada berkasnya.
+    check(
+      "pembayaran_bukti_wajib",
+      sql`${t.status} <> 'menunggu_verifikasi' or ${t.buktiBayar} is not null`,
+    ),
+    // Lunas hanya lewat verifikasi admin (termasuk pembayaran tunai tanpa bukti).
+    check(
+      "pembayaran_lunas_terverifikasi",
+      sql`${t.status} <> 'lunas' or ${t.diverifikasiPada} is not null`,
+    ),
+    check(
+      "pembayaran_catatan_bukti_maks",
+      sql`${t.catatanBukti} is null or char_length(${t.catatanBukti}) <= 200`,
+    ),
+    check(
+      "pembayaran_alasan_bukti_valid",
+      sql`${t.alasanBuktiDitolak} is null or char_length(btrim(${t.alasanBuktiDitolak})) between 5 and 300`,
+    ),
+    // Antrean verifikasi admin.
+    index("pembayaran_menunggu_verifikasi_idx")
+      .on(t.tanggalBayar)
+      .where(sql`${t.status} = 'menunggu_verifikasi'`),
+  ],
+);
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => "bytea",
+});
+
+// Isi berkas bukti bayar (maks. 2 MB, aturan di src/lib/validasi/bukti-bayar.ts). Disimpan di
+// database agar tidak pernah bisa dibuka lewat URL publik dan ikut terhapus bersama
+// tagihannya. Satu berkas aktif per tagihan: unggah ulang mengganti berkas lama.
+export const berkasBuktiBayar = pgTable(
+  "berkas_bukti_bayar",
+  {
+    pembayaranId: text("pembayaran_id")
+      .primaryKey()
+      .references(() => pembayaran.id, { onDelete: "cascade" }),
+    namaBerkas: text("nama_berkas").notNull(),
+    tipe: text("tipe").notNull(),
+    ukuran: integer("ukuran").notNull(),
+    isi: bytea("isi").notNull(),
+    diunggahOleh: text("diunggah_oleh").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    dibuatPada: timestamp("dibuat_pada", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check(
+      "berkas_bukti_tipe_valid",
+      sql`${t.tipe} in ('image/jpeg', 'image/png', 'image/webp', 'application/pdf')`,
+    ),
+    check(
+      "berkas_bukti_ukuran_valid",
+      sql`${t.ukuran} between 1 and 2097152 and octet_length(${t.isi}) = ${t.ukuran}`,
+    ),
+    check(
+      "berkas_bukti_nama_valid",
+      sql`char_length(btrim(${t.namaBerkas})) between 1 and 200`,
     ),
   ],
 );

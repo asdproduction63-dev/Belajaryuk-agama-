@@ -1,26 +1,16 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { riwayatKelasMurid, skemaFilterRiwayat } from "@/lib/data/pendaftaran";
-import { muridSaatIni } from "@/lib/sesi";
+import { muridDariSesi } from "@/lib/api-pengguna";
 
 const tanpaCache = { "Cache-Control": "private, no-store" };
 
 // GET /api/pendaftaran/riwayat?batas=20&sebelum=<kursor>
 // → 200 { data: RiwayatKelas[], berikutnya: kursor | null } (kelas selesai & pendaftaran
-//   ditolak, terbaru dulu, tanpa tautan meeting) | 400 parameter | 401 belum masuk
+//   ditolak, terbaru dulu, tanpa tautan meeting) | 400 parameter | 401 belum masuk | 403 bukan murid, nonaktif, atau wajib ganti password
 export async function GET(request: NextRequest) {
-  const murid = await muridSaatIni();
-  if (!murid) {
-    return Response.json(
-      {
-        error: {
-          kode: "belum_masuk",
-          pesan: "Silakan masuk sebagai murid untuk melihat riwayat Anda.",
-        },
-      },
-      { status: 401, headers: tanpaCache },
-    );
-  }
+  const murid = await muridDariSesi();
+  if (!murid.ok) return murid.respons;
   const q = request.nextUrl.searchParams;
   const filter = skemaFilterRiwayat.safeParse({
     batas: q.get("batas") ?? undefined,

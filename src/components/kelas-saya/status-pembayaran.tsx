@@ -1,25 +1,11 @@
 import { formatRupiah } from "@/lib/format";
+import { BadgeStatusBayar } from "@/components/biaya/badge-status-bayar";
+import { ModalBuktiBayar } from "./modal-bukti-bayar";
 import {
   labelJenisTagihan,
-  labelStatusBayar,
-  type StatusBayar,
   type StatusPendaftaran,
   type Tagihan,
 } from "@/lib/pendaftaran";
-import { cn } from "@/lib/utils";
-
-// Warna dipasangkan dengan simbol agar status tetap terbaca tanpa membedakan warna.
-const gaya: Record<StatusBayar, { kelas: string; simbol: string }> = {
-  belum_bayar: {
-    kelas: "bg-destructive/10 text-destructive ring-1 ring-destructive/30",
-    simbol: "!",
-  },
-  menunggu_verifikasi: {
-    kelas: "bg-accent text-accent-foreground",
-    simbol: "…",
-  },
-  lunas: { kelas: "bg-primary text-primary-foreground", simbol: "✓" },
-};
 
 const tanggal = new Intl.DateTimeFormat("id-ID", {
   day: "numeric",
@@ -28,25 +14,14 @@ const tanggal = new Intl.DateTimeFormat("id-ID", {
   timeZone: "Asia/Jakarta",
 });
 
-export function LabelStatusBayar({ status }: { status: StatusBayar }) {
-  const { kelas, simbol } = gaya[status];
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-sm font-semibold whitespace-nowrap",
-        kelas,
-      )}
-    >
-      <span aria-hidden>{simbol}</span>
-      {labelStatusBayar[status]}
-    </span>
-  );
-}
-
 export function StatusPembayaran({
+  pendaftaranId,
+  judulKelas,
   tagihan,
   statusPendaftaran,
 }: {
+  pendaftaranId: string;
+  judulKelas: string;
   tagihan?: Tagihan[];
   statusPendaftaran: StatusPendaftaran;
 }) {
@@ -68,8 +43,11 @@ export function StatusPembayaran({
 
   return (
     <section
+      id={`pembayaran-${pendaftaranId}`}
+      // Tujuan fokus setelah bukti bayar terkirim (tombol unggahnya hilang dari halaman).
+      tabIndex={-1}
       aria-label="Status pembayaran"
-      className="mt-4 rounded-lg border p-4"
+      className="mt-4 rounded-lg border p-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       <p className="font-semibold">Pembayaran</p>
       {daftar.length === 0 ? (
@@ -92,12 +70,20 @@ export function StatusPembayaran({
                     {formatRupiah(t.jumlah)}
                   </span>
                 </span>
-                <span className="flex flex-col items-end gap-0.5">
-                  <LabelStatusBayar status={t.status} />
+                <span className="flex flex-col items-end gap-1">
+                  <BadgeStatusBayar status={t.status} />
                   {t.tanggalBayar && t.status !== "belum_bayar" && (
                     <span className="text-xs text-muted-foreground">
-                      Dibayar {tanggal.format(new Date(t.tanggalBayar))}
+                      {t.status === "lunas" ? "Dibayar" : "Bukti dikirim"}{" "}
+                      {tanggal.format(new Date(t.tanggalBayar))}
                     </span>
+                  )}
+                  {t.status === "belum_bayar" && (
+                    <ModalBuktiBayar
+                      pendaftaranId={pendaftaranId}
+                      judulKelas={judulKelas}
+                      tagihan={t}
+                    />
                   )}
                 </span>
               </li>
@@ -110,7 +96,8 @@ export function StatusPembayaran({
                 <span className="font-semibold tabular-nums">
                   {formatRupiah(sisa)}
                 </span>
-                . Cara pembayaran dikirim admin lewat kontak Anda.
+                . Cara pembayaran dikirim admin lewat kontak Anda; setelah
+                transfer, unggah buktinya di sini.
               </>
             ) : diperiksa ? (
               "Bukti bayar sedang diperiksa admin."

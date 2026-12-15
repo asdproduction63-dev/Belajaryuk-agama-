@@ -150,6 +150,9 @@ export class GalatPendaftaran extends Error {
 //     409 → sudah ada pendaftaran aktif (menunggu/disetujui) untuk kelas itu
 // ---------------------------------------------------------------------------
 const KUNCI = "akademi-islam:pendaftaran-tiruan";
+// Bukti bayar tiruan: hanya metadata (nama berkas, waktu kirim), isi berkas tidak disimpan.
+// Kunci objek: "<pendaftaranId>:<jenis tagihan>".
+const KUNCI_BUKTI = "akademi-islam:bukti-bayar-tiruan";
 const EVENT = "akademi-islam:pendaftaran-berubah";
 
 function baca(): HasilPendaftaran[] {
@@ -175,28 +178,95 @@ export function langgananPendaftaran(ubah: () => void) {
   };
 }
 
+type BuktiTiruan = Record<
+  string,
+  { tanggalBayar: string; namaBerkas: string; catatan: string }
+>;
+
+function bacaBukti(): BuktiTiruan {
+  try {
+    return JSON.parse(localStorage.getItem(KUNCI_BUKTI) ?? "{}");
+  } catch {
+    return {};
+  }
+}
+
 // Snapshot berupa string mentah agar stabil antar-render (tidak membuat objek baru).
+// Berisi pendaftaran dan bukti bayar tiruan, dipisah baris baru (JSON tidak memuat baris
+// baru mentah, jadi pemisahnya aman).
 export function snapshotPendaftaran() {
-  return localStorage.getItem(KUNCI) ?? "[]";
+  return `${localStorage.getItem(KUNCI) ?? "[]"}\n${localStorage.getItem(KUNCI_BUKTI) ?? "{}"}`;
+}
+
+function uraiBagian<T>(teks: string | undefined, kosong: T): T {
+  if (!teks) return kosong;
+  try {
+    return JSON.parse(teks);
+  } catch {
+    return kosong;
+  }
 }
 
 export function uraiSnapshot(snapshot: string | null): HasilPendaftaran[] {
   if (!snapshot) return [];
-  try {
-    return JSON.parse(snapshot);
-  } catch {
-    return [];
-  }
+  return uraiBagian<HasilPendaftaran[]>(snapshot.split("\n")[0], []);
 }
 
-// Semua pendaftaran murid: data contoh + yang dibuat di browser ini. Kosong saat render server.
+// Semua pendaftaran murid: data contoh + yang dibuat di browser ini, dengan status tagihan
+// yang buktinya sudah dikirim di browser ini. Kosong saat render server.
 export function semuaPendaftaran(snapshot: string | null): HasilPendaftaran[] {
   if (snapshot === null) return [];
-  return [...pendaftaranContoh, ...uraiSnapshot(snapshot)];
+  const bukti = uraiBagian<BuktiTiruan>(snapshot.split("\n")[1], {});
+  return [...pendaftaranContoh, ...uraiSnapshot(snapshot)].map((p) =>
+    p.tagihan
+      ? {
+          ...p,
+          tagihan: p.tagihan.map((t) => {
+            const b = bukti[`${p.id}:${t.jenis}`];
+            return b && t.status === "belum_bayar"
+              ? {
+                  ...t,
+                  status: "menunggu_verifikasi" as const,
+                  tanggalBayar: b.tanggalBayar,
+                }
+              : t;
+          }),
+        }
+      : p,
+  );
 }
 
 export function hapusPendaftaranTiruan() {
   localStorage.removeItem(KUNCI);
+  localStorage.removeItem(KUNCI_BUKTI);
+  window.dispatchEvent(new Event(EVENT));
+}
+
+// Kontrak API yang ditiru:
+//   POST /api/pembayaran/:pembayaranId/bukti  (multipart: berkas, catatan?)
+//     200 → { status: "menunggu_verifikasi", tanggalBayar }
+//     400 → berkas tidak valid (aturan: src/lib/validasi/bukti-bayar.ts)
+//     409 → tagihan sudah lunas atau buktinya sedang diperiksa
+export async function kirimBuktiBayar(isi: {
+  pendaftaranId: string;
+  jenis: JenisTagihan;
+  namaBerkas: string;
+  catatan: string;
+}) {
+  await new Promise((selesai) => setTimeout(selesai, 800));
+  const bukti = bacaBukti();
+  const kunci = `${isi.pendaftaranId}:${isi.jenis}`;
+  if (bukti[kunci]) {
+    throw new Error(
+      "Bukti untuk tagihan ini sudah dikirim dan sedang diperiksa.",
+    );
+  }
+  bukti[kunci] = {
+    tanggalBayar: new Date().toISOString(),
+    namaBerkas: isi.namaBerkas,
+    catatan: isi.catatan,
+  };
+  localStorage.setItem(KUNCI_BUKTI, JSON.stringify(bukti));
   window.dispatchEvent(new Event(EVENT));
 }
 

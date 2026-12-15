@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { lokasiRumah, simpanLokasiRumah } from "@/lib/data/murid";
-import { muridSaatIni } from "@/lib/sesi";
+import { muridDariSesi } from "@/lib/api-pengguna";
 import { skemaLokasiRumah } from "@/lib/validasi/lokasi";
 
 const tanpaCache = { "Cache-Control": "private, no-store" };
@@ -20,20 +20,20 @@ const profilHilang = () =>
   );
 
 // GET /api/murid/lokasi-rumah → 200 { data: { alamat, lokasi: {lat,lng}|null, diperbaruiPada } }
-// milik murid yang login | 401 | 404
+// milik murid yang login | 401 belum masuk | 403 bukan murid, nonaktif, atau wajib ganti password | 404
 export async function GET() {
-  const murid = await muridSaatIni();
-  if (!murid) return galat(401, "belum_masuk", "Silakan masuk sebagai murid.");
+  const murid = await muridDariSesi();
+  if (!murid.ok) return murid.respons;
   const data = await lokasiRumah(murid.muridId);
   if (!data) return profilHilang();
   return Response.json({ data }, { headers: tanpaCache });
 }
 
 // PUT /api/murid/lokasi-rumah  body: { alamat, lokasi: {lat,lng} | null }
-// → 200 { data } | 400 tidak valid | 401 | 404
+// → 200 { data } | 400 tidak valid | 401 belum masuk | 403 bukan murid, nonaktif, atau wajib ganti password | 404
 export async function PUT(request: Request) {
-  const murid = await muridSaatIni();
-  if (!murid) return galat(401, "belum_masuk", "Silakan masuk sebagai murid.");
+  const murid = await muridDariSesi();
+  if (!murid.ok) return murid.respons;
 
   let body: unknown;
   try {

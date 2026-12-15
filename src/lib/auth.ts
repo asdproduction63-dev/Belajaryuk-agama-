@@ -20,6 +20,12 @@ export const auth = betterAuth({
   appName: "Akademi Islam",
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
+  // Alamat lain yang boleh mengirim permintaan login selain BETTER_AUTH_URL, dipisah koma
+  // (mis. dev server di port lain). Kosong = hanya BETTER_AUTH_URL.
+  trustedOrigins: (process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean),
   database: drizzleAdapter(db, {
     provider: "pg",
     schema: { users, sesiAuth, akunAuth, verifikasiAuth },

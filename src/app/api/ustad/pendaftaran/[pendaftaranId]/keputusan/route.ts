@@ -37,6 +37,11 @@ const pesanGagal: Record<
     status: 409,
     pesan: `Keputusan hanya bisa dibatalkan dalam ${MENIT_BOLEH_BATAL} menit. Hubungi admin bila perlu diubah.`,
   },
+  sudah_ada_pembayaran: {
+    status: 409,
+    pesan:
+      "Murid sudah mengirim bukti bayar atau tagihannya lunas. Hubungi admin untuk meluruskannya.",
+  },
   duplikat: {
     status: 409,
     pesan:

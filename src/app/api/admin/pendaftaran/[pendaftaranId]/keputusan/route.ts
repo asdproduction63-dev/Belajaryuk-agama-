@@ -32,6 +32,11 @@ const pesanGagal: Record<
     status: 409,
     pesan: "Keputusan ini tidak bisa dibatalkan lagi.",
   },
+  sudah_ada_pembayaran: {
+    status: 409,
+    pesan:
+      "Murid sudah mengirim bukti bayar atau tagihannya lunas. Luruskan dulu di halaman Pembayaran admin.",
+  },
   duplikat: {
     status: 409,
     pesan:
