@@ -1,0 +1,2 @@
+ALTER TABLE "kelas" DROP CONSTRAINT "kelas_platform_valid";--> statement-breakpoint
+ALTER TABLE "kelas" ADD CONSTRAINT "kelas_platform_valid" CHECK ("kelas"."platform" is null or "kelas"."platform" in ('zoom', 'google_meet', 'ruang_kelas'));

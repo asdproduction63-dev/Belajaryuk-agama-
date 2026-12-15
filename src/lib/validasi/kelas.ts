@@ -2,16 +2,21 @@ import { z } from "zod";
 import type { Platform } from "@/db/schema";
 
 // Sama dengan PLATFORM di schema; ditulis ulang agar file ini tidak menarik drizzle ke browser.
-const PLATFORM = ["zoom", "google_meet"] as const satisfies readonly Platform[];
+const PLATFORM = [
+  "zoom",
+  "google_meet",
+  "ruang_kelas",
+] as const satisfies readonly Platform[];
+type PlatformLuar = Exclude<Platform, "ruang_kelas">;
 
 // Pola yang sama dengan check kelas_link_meeting_valid di database. Dipakai form kelas
 // (admin/ustad) agar kesalahan tampil di form, bukan sebagai galat database.
-const POLA_TAUTAN: Record<Platform, RegExp> = {
+const POLA_TAUTAN: Record<PlatformLuar, RegExp> = {
   zoom: /^https:\/\/([a-z0-9-]+\.)*zoom\.us\/\S+$/,
   google_meet: /^https:\/\/meet\.google\.com\/\S+$/,
 };
 
-const CONTOH_TAUTAN: Record<Platform, string> = {
+const CONTOH_TAUTAN: Record<PlatformLuar, string> = {
   zoom: "https://us02web.zoom.us/j/…",
   google_meet: "https://meet.google.com/…",
 };
@@ -21,6 +26,8 @@ function periksaTautan(
   link: string | null,
   ctx: z.RefinementCtx,
 ) {
+  // Ruang Belajar Yuk tidak memakai tautan; isiannya dikosongkan oleh transform skema kelas.
+  if (platform === "ruang_kelas") return;
   if (link && !POLA_TAUTAN[platform].test(link)) {
     ctx.addIssue({
       code: "custom",
@@ -75,76 +82,84 @@ export function skemaKelasOnline(opsi: {
   minKapasitas: number;
   sekarangMs?: number;
 }) {
-  return z
-    .object({
-      judul: z
-        .string()
-        .trim()
-        .min(5, "Tulis judul kelas, minimal 5 huruf.")
-        .max(100, "Judul paling banyak 100 huruf."),
-      mapelId: z.string().min(1, "Pilih mapel."),
-      ustadId: z.string().min(1, "Pilih ustad pengampu."),
-      mode: z.enum(["online_grup", "privat_online"], {
-        error: "Pilih jenis kelas.",
-      }),
-      platform: z.enum(PLATFORM, { error: "Pilih platform." }),
-      linkMeeting: z
-        .string()
-        .trim()
-        .max(500, "Tautan maksimal 500 karakter.")
-        .transform((v) => v || null),
-      tanggal: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pilih tanggal kelas."),
-      jam: z.string().regex(/^\d{2}:\d{2}$/, "Pilih jam mulai."),
-      durasiMenit: z
-        .number({ error: "Isi durasi dalam menit, mis. 60." })
-        .int("Durasi dalam menit bulat.")
-        .min(30, "Durasi minimal 30 menit.")
-        .max(240, "Durasi paling lama 240 menit (4 jam)."),
-      kapasitas: z
-        .number({ error: "Isi jumlah kursi dengan angka." })
-        .int("Jumlah kursi bulat."),
-    })
-    .superRefine((d, ctx) => {
-      periksaTautan(d.platform, d.linkMeeting, ctx);
-      const maks = d.mode === "privat_online" ? 1 : MAKS_KAPASITAS_GRUP;
-      const min = Math.max(
-        d.mode === "privat_online" ? 1 : 2,
-        opsi.minKapasitas,
-      );
-      if (d.kapasitas < min || d.kapasitas > maks) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["kapasitas"],
-          message:
-            d.mode === "privat_online"
-              ? "Kelas privat hanya untuk 1 murid."
-              : opsi.minKapasitas > d.kapasitas
-                ? `Sudah ${opsi.minKapasitas} kursi terisi, kapasitas tidak bisa di bawah itu.`
-                : `Kelas grup untuk 2 sampai ${MAKS_KAPASITAS_GRUP} murid.`,
-        });
-      }
-      if (
-        opsi.sekarangMs !== undefined &&
-        /^\d{4}-\d{2}-\d{2}$/.test(d.tanggal) &&
-        /^\d{2}:\d{2}$/.test(d.jam)
-      ) {
-        const mulai = Date.parse(keIsoWib(d.tanggal, d.jam));
-        if (Number.isNaN(mulai)) {
+  return (
+    z
+      .object({
+        judul: z
+          .string()
+          .trim()
+          .min(5, "Tulis judul kelas, minimal 5 huruf.")
+          .max(100, "Judul paling banyak 100 huruf."),
+        mapelId: z.string().min(1, "Pilih mapel."),
+        ustadId: z.string().min(1, "Pilih ustad pengampu."),
+        mode: z.enum(["online_grup", "privat_online"], {
+          error: "Pilih jenis kelas.",
+        }),
+        platform: z.enum(PLATFORM, { error: "Pilih platform." }),
+        linkMeeting: z
+          .string()
+          .trim()
+          .max(500, "Tautan maksimal 500 karakter.")
+          .transform((v) => v || null),
+        tanggal: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/, "Pilih tanggal kelas."),
+        jam: z.string().regex(/^\d{2}:\d{2}$/, "Pilih jam mulai."),
+        durasiMenit: z
+          .number({ error: "Isi durasi dalam menit, mis. 60." })
+          .int("Durasi dalam menit bulat.")
+          .min(30, "Durasi minimal 30 menit.")
+          .max(240, "Durasi paling lama 240 menit (4 jam)."),
+        kapasitas: z
+          .number({ error: "Isi jumlah kursi dengan angka." })
+          .int("Jumlah kursi bulat."),
+      })
+      .superRefine((d, ctx) => {
+        periksaTautan(d.platform, d.linkMeeting, ctx);
+        const maks = d.mode === "privat_online" ? 1 : MAKS_KAPASITAS_GRUP;
+        const min = Math.max(
+          d.mode === "privat_online" ? 1 : 2,
+          opsi.minKapasitas,
+        );
+        if (d.kapasitas < min || d.kapasitas > maks) {
           ctx.addIssue({
             code: "custom",
-            path: ["tanggal"],
-            message: "Tanggal tidak valid.",
-          });
-        } else if (mulai <= opsi.sekarangMs) {
-          ctx.addIssue({
-            code: "custom",
-            path: ["tanggal"],
+            path: ["kapasitas"],
             message:
-              "Jadwal sudah lewat. Pilih tanggal dan jam yang akan datang.",
+              d.mode === "privat_online"
+                ? "Kelas privat hanya untuk 1 murid."
+                : opsi.minKapasitas > d.kapasitas
+                  ? `Sudah ${opsi.minKapasitas} kursi terisi, kapasitas tidak bisa di bawah itu.`
+                  : `Kelas grup untuk 2 sampai ${MAKS_KAPASITAS_GRUP} murid.`,
           });
         }
-      }
-    });
+        if (
+          opsi.sekarangMs !== undefined &&
+          /^\d{4}-\d{2}-\d{2}$/.test(d.tanggal) &&
+          /^\d{2}:\d{2}$/.test(d.jam)
+        ) {
+          const mulai = Date.parse(keIsoWib(d.tanggal, d.jam));
+          if (Number.isNaN(mulai)) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["tanggal"],
+              message: "Tanggal tidak valid.",
+            });
+          } else if (mulai <= opsi.sekarangMs) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["tanggal"],
+              message:
+                "Jadwal sudah lewat. Pilih tanggal dan jam yang akan datang.",
+            });
+          }
+        }
+      })
+      // Ruang Belajar Yuk tidak memakai tautan (check kelas_link_meeting_valid menolaknya).
+      .transform((d) =>
+        d.platform === "ruang_kelas" ? { ...d, linkMeeting: null } : d,
+      )
+  );
 }
 
 export type DataKelasOnline = z.input<ReturnType<typeof skemaKelasOnline>>;

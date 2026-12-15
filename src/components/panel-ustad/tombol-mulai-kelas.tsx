@@ -18,12 +18,18 @@ export function TombolMulaiKelas({
     mulaiPada: string;
     durasiMenit: number;
     linkMeeting?: string | null;
-    platform: "zoom" | "google_meet" | null;
+    platform: "zoom" | "google_meet" | "ruang_kelas" | null;
+    // Wajib untuk platform ruang_kelas: tombol mengarah ke halaman ruang kelas.
+    id?: string;
   };
   sekarang: number;
 }) {
   const idKet = useId();
-  const status = statusMulaiKelas(kelas, sekarang);
+  const ruang = kelas.platform === "ruang_kelas";
+  const status = statusMulaiKelas(
+    { ...kelas, ruangKelasId: ruang ? kelas.id : null },
+    sekarang,
+  );
   if (status.kode === "selesai") return null;
 
   const platform = kelas.platform ? labelPlatform[kelas.platform] : "meeting";
@@ -33,15 +39,16 @@ export function TombolMulaiKelas({
       <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1">
         <a
           href={status.url}
-          target="_blank"
-          rel="noopener noreferrer"
+          {...(ruang ? {} : { target: "_blank", rel: "noopener noreferrer" })}
           aria-describedby={idKet}
           className={`${tombol} bg-primary text-primary-foreground hover:bg-primary/90`}
         >
           Mulai Kelas
         </a>
         <span id={idKet} className="text-sm text-muted-foreground">
-          Membuka {platform} di tab baru.
+          {ruang
+            ? "Membuka ruang kelas Belajar Yuk."
+            : `Membuka ${platform} di tab baru.`}
         </span>
       </div>
     );

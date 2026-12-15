@@ -159,7 +159,10 @@ export async function daftarKelasAdminDb(saring: {
     menunggu: b.menunggu,
     status: b.status,
     tanpaTautan:
-      b.mode !== "privat_offline" && !b.linkMeeting && b.status !== "selesai",
+      b.mode !== "privat_offline" &&
+      b.platform !== "ruang_kelas" &&
+      !b.linkMeeting &&
+      b.status !== "selesai",
     mapel: { id: b.mapelId, nama: b.mapelNama },
     ustad: { id: b.ustadId, nama: b.ustadNama },
   }));

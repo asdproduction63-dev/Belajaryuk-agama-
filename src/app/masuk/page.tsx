@@ -57,6 +57,23 @@ function IsiMasuk({ ke }: { ke: string | null }) {
       </p>
       <FormMasuk ke={ke} />
       <p className="mt-8 text-muted-foreground">
+        Dengan masuk, Anda menyetujui{" "}
+        <Link
+          href="/syarat-ketentuan"
+          className="text-primary underline underline-offset-4"
+        >
+          Syarat & Ketentuan
+        </Link>{" "}
+        dan{" "}
+        <Link
+          href="/kebijakan-privasi"
+          className="text-primary underline underline-offset-4"
+        >
+          Kebijakan Privasi
+        </Link>
+        .
+      </p>
+      <p className="mt-3 text-muted-foreground">
         Lupa password? Hubungi admin lembaga. Admin akan membuatkan password
         sementara yang harus Anda ganti saat masuk.
       </p>

@@ -243,6 +243,7 @@ export const labelModeKelas: Record<ModeKelas, string> = {
 export const labelPlatform = {
   zoom: "Zoom",
   google_meet: "Google Meet",
+  ruang_kelas: "Ruang Belajar Yuk",
 } as const;
 
 // Nilai awal tabel `pengaturan` (kunci `tarif_per_km`) sesuai PRD; nanti dibaca dari database.

@@ -226,6 +226,15 @@ function BarisKelas({ d: kelas }: { d: KelasAdminDb }) {
       >
         {status === "selesai" ? "Kelola kelas" : "Ubah kelas"}
       </Link>
+      {kelas.platform === "ruang_kelas" && status !== "selesai" && (
+        <Link
+          href={`/kelas/${kelas.id}/ruang`}
+          aria-label={`Buka ruang kelas ${kelas.judul}`}
+          className="mt-1 ml-5 inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4"
+        >
+          Buka ruang kelas
+        </Link>
+      )}
     </li>
   );
 }

@@ -17,7 +17,7 @@ import {
 // Login email & password (PRD R1). Akun dibuat admin atau lewat seed (npm run db:seed),
 // jadi pendaftaran mandiri dimatikan: peran dan profil tidak boleh dipilih sendiri.
 export const auth = betterAuth({
-  appName: "Akademi Islam",
+  appName: "Belajar Yuk",
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
   // Alamat lain yang boleh mengirim permintaan login selain BETTER_AUTH_URL, dipisah koma

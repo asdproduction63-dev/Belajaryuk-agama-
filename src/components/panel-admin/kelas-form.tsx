@@ -515,31 +515,40 @@ export function FormKelas({
           <Isian label="Platform" wajib galat={errors.platform?.message}>
             {(p) => (
               <select {...p} {...register("platform")} className={kelasInput}>
+                <option value="ruang_kelas">{labelPlatform.ruang_kelas}</option>
                 <option value="google_meet">{labelPlatform.google_meet}</option>
                 <option value="zoom">{labelPlatform.zoom}</option>
               </select>
             )}
           </Isian>
-          <Isian
-            label="Tautan meeting"
-            keterangan={`Boleh diisi nanti; selama kosong, kelas ditandai di daftar kelas. Hanya murid yang disetujui yang melihatnya. Contoh: ${
-              platform === "zoom"
-                ? "https://us02web.zoom.us/j/…"
-                : "https://meet.google.com/…"
-            }`}
-            galat={errors.linkMeeting?.message}
-          >
-            {(p) => (
-              <input
-                {...p}
-                {...register("linkMeeting")}
-                type="url"
-                inputMode="url"
-                autoComplete="off"
-                className={kelasInput}
-              />
-            )}
-          </Isian>
+          {platform === "ruang_kelas" ? (
+            <p className="text-muted-foreground">
+              Kelas berlangsung di halaman ruang kelas Belajar Yuk, jadi tidak
+              perlu tautan. Ruang terbuka 15 menit sebelum jadwal untuk ustad
+              dan murid yang disetujui.
+            </p>
+          ) : (
+            <Isian
+              label="Tautan meeting"
+              keterangan={`Boleh diisi nanti; selama kosong, kelas ditandai di daftar kelas. Hanya murid yang disetujui yang melihatnya. Contoh: ${
+                platform === "zoom"
+                  ? "https://us02web.zoom.us/j/…"
+                  : "https://meet.google.com/…"
+              }`}
+              galat={errors.linkMeeting?.message}
+            >
+              {(p) => (
+                <input
+                  {...p}
+                  {...register("linkMeeting")}
+                  type="url"
+                  inputMode="url"
+                  autoComplete="off"
+                  className={kelasInput}
+                />
+              )}
+            </Isian>
+          )}
         </fieldset>
       )}
 

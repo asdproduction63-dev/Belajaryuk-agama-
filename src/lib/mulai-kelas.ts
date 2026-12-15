@@ -21,20 +21,38 @@ export function tautanAman(url: string | null | undefined): URL | null {
   }
 }
 
+// Alamat halaman ruang video Belajar Yuk untuk kelas berplatform ruang_kelas.
+export const alamatRuangKelas = (kelasId: string) => `/kelas/${kelasId}/ruang`;
+
+// Jendela waktu ruang terbuka: MENIT_BUKA_SEBELUM menit sebelum jadwal sampai kelas berakhir.
+export function jendelaKelas(mulaiPada: string | Date, durasiMenit: number) {
+  const mulai = new Date(mulaiPada).getTime();
+  return {
+    bukaPada: mulai - MENIT_BUKA_SEBELUM * 60_000,
+    selesaiPada: mulai + durasiMenit * 60_000,
+  };
+}
+
+// ruangKelasId diisi untuk kelas berplatform ruang_kelas: tombol lalu mengarah ke halaman
+// ruang kelas di web ini, bukan ke tautan luar.
 export function statusMulaiKelas(
   kelas: {
     mulaiPada: string;
     durasiMenit: number;
     linkMeeting?: string | null;
+    ruangKelasId?: string | null;
   },
   sekarang: number,
 ): StatusMulaiKelas {
-  const mulai = Date.parse(kelas.mulaiPada);
-  const selesai = mulai + kelas.durasiMenit * 60_000;
-  if (sekarang >= selesai) return { kode: "selesai" };
-  const tautan = tautanAman(kelas.linkMeeting);
-  if (!tautan) return { kode: "tanpa_tautan" };
-  const bukaPada = mulai - MENIT_BUKA_SEBELUM * 60_000;
+  const { bukaPada, selesaiPada } = jendelaKelas(
+    kelas.mulaiPada,
+    kelas.durasiMenit,
+  );
+  if (sekarang >= selesaiPada) return { kode: "selesai" };
+  const url = kelas.ruangKelasId
+    ? alamatRuangKelas(kelas.ruangKelasId)
+    : tautanAman(kelas.linkMeeting)?.href;
+  if (!url) return { kode: "tanpa_tautan" };
   if (sekarang < bukaPada) return { kode: "belum", bukaPada };
-  return { kode: "siap", url: tautan.href };
+  return { kode: "siap", url };
 }

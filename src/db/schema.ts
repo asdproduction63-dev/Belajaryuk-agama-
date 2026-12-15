@@ -251,7 +251,8 @@ export const MODE_KELAS = [
   "privat_offline",
 ] as const;
 export type ModeKelas = (typeof MODE_KELAS)[number];
-export const PLATFORM = ["zoom", "google_meet"] as const;
+// ruang_kelas: ruang video di dalam web Belajar Yuk (Agora), tanpa tautan luar.
+export const PLATFORM = ["zoom", "google_meet", "ruang_kelas"] as const;
 export type Platform = (typeof PLATFORM)[number];
 export const STATUS_KELAS = ["dibuka", "penuh", "selesai"] as const;
 export type StatusKelas = (typeof STATUS_KELAS)[number];
@@ -291,7 +292,7 @@ export const kelas = pgTable(
     ),
     check(
       "kelas_platform_valid",
-      sql`${t.platform} is null or ${t.platform} in ('zoom', 'google_meet')`,
+      sql`${t.platform} is null or ${t.platform} in ('zoom', 'google_meet', 'ruang_kelas')`,
     ),
     check(
       "kelas_status_valid",
@@ -308,7 +309,7 @@ export const kelas = pgTable(
       "kelas_privat_satu_murid",
       sql`${t.mode} = 'online_grup' or ${t.kapasitas} = 1`,
     ),
-    // Tautan meeting harus https dan sesuai platformnya (sama dengan skemaTautanMeeting di
+    // Tautan meeting harus https dan sesuai platformnya; ruang_kelas tidak boleh punya tautan (sama dengan skemaTautanMeeting di
     // src/lib/validasi/kelas.ts), agar tidak ada tautan javascript:/http biasa/domain lain.
     check(
       "kelas_link_meeting_valid",

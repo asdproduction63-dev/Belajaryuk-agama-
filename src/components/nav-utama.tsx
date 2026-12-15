@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
@@ -31,16 +32,24 @@ const labelPeran: Record<AkunRingkas["peran"], string> = {
 };
 
 const kelasTautan =
-  "inline-flex min-h-11 items-center rounded-md px-1 text-[15px] font-medium whitespace-nowrap hover:bg-muted sm:px-3 sm:text-base";
+  "inline-flex min-h-11 items-center rounded-md px-1 text-[15px] font-medium whitespace-nowrap text-header-foreground/85 hover:bg-white/10 hover:text-header-foreground active:bg-white/15 sm:px-3 sm:text-base";
 
-// Nama situs: untuk admin mengarah ke Panel Admin, untuk yang lain ke katalog.
+// Logo Belajar Yuk (versi latar gelap) di pita header navy. Untuk admin mengarah ke Panel
+// Admin, untuk yang lain ke katalog.
 export function LogoSitus({ akun }: { akun: AkunRingkas | null | undefined }) {
   return (
     <Link
       href={akun?.peran === "admin" ? "/panel-admin" : "/katalog"}
-      className="font-heading text-xl font-semibold whitespace-nowrap text-primary"
+      className="-ml-1 inline-flex min-h-11 shrink-0 items-center rounded-md px-1"
     >
-      Akademi Islam
+      <Image
+        src="/brand/logo-gelap.png"
+        alt="Belajar Yuk"
+        width={720}
+        height={172}
+        priority
+        className="h-9 w-auto sm:h-10"
+      />
     </Link>
   );
 }
@@ -89,7 +98,7 @@ function IsiNavUtama({
                   className={cn(
                     kelasTautan,
                     aktif &&
-                      "text-primary underline decoration-accent decoration-2 underline-offset-8",
+                      "text-header-foreground underline decoration-accent decoration-[3px] underline-offset-8",
                   )}
                 >
                   {m.pendek ? (
@@ -130,7 +139,7 @@ function AreaAkun({
       <Link
         href="/masuk"
         aria-current={pathname === "/masuk" ? "page" : undefined}
-        className="inline-flex min-h-11 items-center rounded-lg border border-primary px-4 font-semibold text-primary hover:bg-primary/5"
+        className="inline-flex min-h-11 items-center rounded-lg bg-accent px-4 font-semibold text-accent-foreground hover:bg-accent/90 active:bg-accent/80"
       >
         Masuk
       </Link>
@@ -142,7 +151,7 @@ function AreaAkun({
       {akun.wajibGantiPassword && (
         <Link
           href="/akun/ganti-password"
-          className="inline-flex min-h-11 items-center rounded-md px-2 text-sm font-semibold text-destructive underline underline-offset-4"
+          className="inline-flex min-h-11 items-center rounded-md px-2 text-sm font-semibold text-accent underline underline-offset-4 hover:bg-white/10"
         >
           Ganti password
         </Link>
@@ -205,13 +214,13 @@ function MenuAkun({ akun }: { akun: AkunRingkas }) {
         onClick={() => setBuka((v) => !v)}
         aria-expanded={buka}
         aria-controls={idPanel}
-        className="inline-flex min-h-11 max-w-48 items-center gap-2 rounded-md px-2 font-medium hover:bg-muted sm:px-3"
+        className="inline-flex min-h-11 max-w-48 items-center gap-2 rounded-md px-2 font-medium hover:bg-white/10 active:bg-white/15 sm:px-3"
       >
         <span className="truncate">
           <span className="sm:hidden">Akun</span>
           <span className="hidden sm:inline">{akun.nama}</span>
         </span>
-        <span aria-hidden className="text-xs text-muted-foreground">
+        <span aria-hidden className="text-xs text-header-foreground/70">
           {buka ? "▲" : "▼"}
         </span>
       </button>
@@ -219,7 +228,7 @@ function MenuAkun({ akun }: { akun: AkunRingkas }) {
         <div
           ref={refPanel}
           id={idPanel}
-          className="absolute right-0 z-50 mt-1 w-72 max-w-[calc(100vw-2rem)] rounded-lg border bg-card p-4 shadow-md"
+          className="absolute right-0 z-50 mt-1 w-72 max-w-[calc(100vw-2rem)] rounded-lg border bg-card p-4 text-card-foreground shadow-md"
         >
           <p className="font-semibold break-words">{akun.nama}</p>
           <p className="text-sm break-all text-muted-foreground">
