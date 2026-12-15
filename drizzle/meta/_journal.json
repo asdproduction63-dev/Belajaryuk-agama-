@@ -1,0 +1,104 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797150653814,
+      "tag": "0000_buat_tabel_mapel",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797150758675,
+      "tag": "0001_buat_tabel_users_ustad_tarif",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797150835130,
+      "tag": "0002_buat_tabel_kelas",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797150889257,
+      "tag": "0003_id_default_uuid",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797151572545,
+      "tag": "0004_buat_tabel_murid_pendaftaran",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797159374842,
+      "tag": "0005_buat_tabel_transport_pembayaran_pengaturan",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797160029681,
+      "tag": "0006_kunci_biaya_pendaftaran",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797160035191,
+      "tag": "0007_trigger_kunci_biaya",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797160456451,
+      "tag": "0008_validasi_tautan_meeting",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797230323339,
+      "tag": "0009_panel_ustad_murid_keputusan",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797233271942,
+      "tag": "0010_tabel_auth",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797234051636,
+      "tag": "0011_aturan_data_pembelajaran",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797234063650,
+      "tag": "0012_trigger_mapel_satu_tingkat",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797237089742,
+      "tag": "0013_riwayat_tarif_transport",
+      "breakpoints": true
+    }
+  ]
+}
