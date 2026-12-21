@@ -8,6 +8,7 @@ import { KepalaHalaman } from "@/components/kepala-halaman";
 import { formatRupiah } from "@/lib/format";
 import { detailMapel, semuaMapel, semuaUstad } from "@/lib/katalog";
 import { labelModeMengajar } from "@/lib/tipe-katalog";
+import { ID_PENGGANTI, paramAtauPengganti } from "@/lib/param-pengganti";
 
 // Tautan di atas pita navy: garis bawah emas agar terbaca sebagai tautan tanpa warna biru.
 const kelasTautanKepala =
@@ -15,13 +16,17 @@ const kelasTautanKepala =
 
 export async function generateStaticParams() {
   const mapel = await semuaMapel();
-  return mapel.map((m) => ({ mapelId: m.id }));
+  return paramAtauPengganti(
+    "mapelId",
+    mapel.map((m) => m.id),
+  );
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/katalog/mapel/[mapelId]">): Promise<Metadata> {
   const { mapelId } = await params;
+  if (mapelId === ID_PENGGANTI) return { title: "Mapel tidak ditemukan" };
   const detail = await detailMapel(mapelId);
   return {
     title: detail ? `Mapel ${detail.mapel.nama}` : "Mapel tidak ditemukan",
@@ -52,6 +57,7 @@ async function IsiDetailMapel({
   params: PageProps<"/katalog/mapel/[mapelId]">["params"];
 }) {
   const { mapelId } = await params;
+  if (mapelId === ID_PENGGANTI) notFound();
   const detail = await detailMapel(mapelId);
   if (!detail) notFound();
 

@@ -8,16 +8,21 @@ import { KepalaHalaman } from "@/components/kepala-halaman";
 import { formatRupiah } from "@/lib/format";
 import { detailUstad, semuaMapel, semuaUstad } from "@/lib/katalog";
 import { labelModeMengajar } from "@/lib/tipe-katalog";
+import { ID_PENGGANTI, paramAtauPengganti } from "@/lib/param-pengganti";
 
 export async function generateStaticParams() {
   const ustad = await semuaUstad();
-  return ustad.map((u) => ({ ustadId: u.id }));
+  return paramAtauPengganti(
+    "ustadId",
+    ustad.map((u) => u.id),
+  );
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/katalog/ustad/[ustadId]">): Promise<Metadata> {
   const { ustadId } = await params;
+  if (ustadId === ID_PENGGANTI) return { title: "Ustad tidak ditemukan" };
   const detail = await detailUstad(ustadId);
   return { title: detail ? detail.ustad.nama : "Ustad tidak ditemukan" };
 }
@@ -46,6 +51,7 @@ async function IsiDetailUstad({
   params: PageProps<"/katalog/ustad/[ustadId]">["params"];
 }) {
   const { ustadId } = await params;
+  if (ustadId === ID_PENGGANTI) notFound();
   const detail = await detailUstad(ustadId);
   if (!detail) notFound();
 
