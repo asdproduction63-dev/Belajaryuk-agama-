@@ -1,3 +1,4 @@
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -11,11 +12,13 @@ export const metadata: Metadata = {
 
 export default function HalamanGantiPassword() {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-10 sm:py-14">
-      <h1 className="text-3xl font-semibold text-primary">Ganti password</h1>
-      <Suspense fallback={<p className="mt-3 text-lg">Memeriksa akun…</p>}>
-        <IsiGantiPassword />
-      </Suspense>
+    <main className="mx-auto w-full max-w-md flex-1 px-4 py-8 sm:py-10">
+      <KepalaHalaman judul="Ganti password" />
+      <div className="anim-naik rounded-2xl border bg-card p-5 sm:p-7">
+        <Suspense fallback={<p className="text-lg">Memeriksa akun…</p>}>
+          <IsiGantiPassword />
+        </Suspense>
+      </div>
     </main>
   );
 }
@@ -24,7 +27,7 @@ async function IsiGantiPassword() {
   const akun = await akunSaatIni();
   if (!akun) {
     return (
-      <div className="mt-3">
+      <div>
         <p className="text-lg">
           Masuk dulu dengan email dan password Anda, lalu ganti password di
           halaman ini.
@@ -42,13 +45,13 @@ async function IsiGantiPassword() {
   return (
     <>
       {akun.wajibGantiPassword ? (
-        <p className="mt-3 text-lg">
+        <p className="text-lg">
           Assalamu&apos;alaikum, <strong>{akun.nama}</strong>. Akun Anda masih
           memakai password awal dari admin. Buat password Anda sendiri dulu
           sebelum membuka halaman lain.
         </p>
       ) : (
-        <p className="mt-3 text-lg">
+        <p className="text-lg">
           Masuk sebagai <strong>{akun.nama}</strong>.
         </p>
       )}

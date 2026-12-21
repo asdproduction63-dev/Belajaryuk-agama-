@@ -1,3 +1,4 @@
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -74,21 +75,17 @@ async function IsiPanelAdmin() {
 
   return (
     <>
-      <div className="max-w-2xl">
-        <p className="font-medium text-muted-foreground">Panel Admin</p>
-        <h1 className="text-3xl font-semibold text-primary sm:text-4xl">
-          Ringkasan
-        </h1>
-        <p className="mt-3 text-lg text-muted-foreground">
-          Jumlah data saat ini dan hal yang perlu ditindaklanjuti.
-        </p>
-      </div>
+      <KepalaHalaman
+        label="Panel Admin"
+        judul="Ringkasan"
+        deskripsi="Jumlah data saat ini dan hal yang perlu ditindaklanjuti."
+      />
 
-      <section aria-labelledby="judul-angka" className="mt-8">
+      <section aria-labelledby="judul-angka">
         <h2 id="judul-angka" className="sr-only">
           Angka utama
         </h2>
-        <ul className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 lg:grid-cols-4">
+        <ul className="anim-susul grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 lg:grid-cols-4">
           <li>
             <KartuMetrik
               label="Ustad aktif"
@@ -130,7 +127,7 @@ async function IsiPanelAdmin() {
         </ul>
       </section>
 
-      <div className="mt-10 space-y-10">
+      <div className="mt-14 space-y-14">
         <section
           id="menunggu"
           aria-labelledby="judul-menunggu"
@@ -238,7 +235,7 @@ async function IsiPanelAdmin() {
               <li key={k.href}>
                 <Link
                   href={k.href}
-                  className="block h-full min-h-11 rounded-xl border bg-card px-4 py-3 hover:border-primary hover:bg-secondary/40"
+                  className="kartu-angkat block h-full min-h-11 rounded-2xl border bg-card px-4 py-3"
                 >
                   <span className="block font-semibold text-primary">
                     {k.label}

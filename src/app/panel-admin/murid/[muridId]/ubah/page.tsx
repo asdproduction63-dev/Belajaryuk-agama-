@@ -1,5 +1,5 @@
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import {
@@ -45,19 +45,21 @@ async function IsiUbahMurid({
 
   return (
     <>
-      <Link
-        href="/panel-admin/murid"
-        className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4"
-      >
-        ‹ Daftar murid
-      </Link>
-      <h1 className="flex flex-wrap items-center gap-3 text-3xl font-semibold text-primary sm:text-4xl">
-        Ubah data {data.nama}
-        {!data.statusAktif && <LabelNonaktif />}
-      </h1>
-      <p className="mt-2 break-all text-muted-foreground">
-        Email masuk: {data.email}
-      </p>
+      <KepalaHalaman
+        jejak={[{ href: "/panel-admin/murid", label: "Daftar murid" }]}
+        halamanIni="Ubah data"
+        judul={`Ubah data ${data.nama}`}
+        deskripsi={
+          <>
+            {!data.statusAktif && (
+              <span className="mb-2 block">
+                <LabelNonaktif />
+              </span>
+            )}
+            <span className="break-all">Email masuk: {data.email}</span>
+          </>
+        }
+      />
       <FormMurid
         mode="ubah"
         muridId={muridId}

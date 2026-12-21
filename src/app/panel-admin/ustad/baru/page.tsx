@@ -1,5 +1,5 @@
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import {
   AksesAdminDitolak,
@@ -33,19 +33,12 @@ async function IsiTambahUstad() {
   }));
   return (
     <>
-      <Link
-        href="/panel-admin/ustad"
-        className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4"
-      >
-        ‹ Daftar ustad
-      </Link>
-      <h1 className="text-3xl font-semibold text-primary sm:text-4xl">
-        Tambah ustad
-      </h1>
-      <p className="mt-3 text-lg text-muted-foreground">
-        Isi profil, mapel yang diampu beserta tarifnya, dan titik berangkat bila
-        ustad mengajar di rumah murid.
-      </p>
+      <KepalaHalaman
+        jejak={[{ href: "/panel-admin/ustad", label: "Daftar ustad" }]}
+        halamanIni="Tambah ustad"
+        judul="Tambah ustad"
+        deskripsi="Isi profil, mapel yang diampu beserta tarifnya, dan titik berangkat bila ustad mengajar di rumah murid."
+      />
       <FormUstad mode="tambah" mapel={mapel} />
     </>
   );

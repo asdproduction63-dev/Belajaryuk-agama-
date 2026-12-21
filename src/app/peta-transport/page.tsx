@@ -1,3 +1,4 @@
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import type { Metadata } from "next";
 import { PetaTransportView } from "@/components/peta-transport/peta-transport-view";
 import { semuaMapel, semuaUstad } from "@/lib/katalog";
@@ -24,22 +25,27 @@ export default async function HalamanPetaTransport() {
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-      <div className="max-w-2xl">
-        <h1 className="text-3xl font-semibold text-primary sm:text-4xl">
-          Peta & Biaya Transport
-        </h1>
-        <p className="mt-3 text-lg text-muted-foreground">
-          Untuk kelas privat di rumah, ustad datang ke tempat Anda. Biaya
-          transportnya dihitung dari jarak ustad ke rumah,{" "}
-          {formatRupiah(tarifPerKm)} per km.
-        </p>
-        <p className="mt-4 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-          Titik ustad di peta adalah perkiraan wilayahnya, bukan alamat. Titik
-          rumah yang Anda tandai di sini hanya dipakai di browser ini untuk
-          menghitung perkiraan. Biaya transport final dihitung saat Anda
-          mendaftar kelas di rumah.
-        </p>
-      </div>
+      <KepalaHalaman
+        judul="Peta & Biaya Transport"
+        deskripsi={
+          <>
+            <p>
+              Untuk kelas privat di rumah, ustad datang ke tempat Anda. Biaya
+              transportnya dihitung dari jarak ustad ke rumah,{" "}
+              <strong className="font-semibold text-accent">
+                {formatRupiah(tarifPerKm)} per km
+              </strong>
+              .
+            </p>
+            <p className="mt-4 rounded-lg bg-white/8 px-4 py-3 text-sm text-header-foreground/85 ring-1 ring-white/12">
+              Titik ustad di peta adalah perkiraan wilayahnya, bukan alamat.
+              Titik rumah yang Anda tandai di sini hanya dipakai di browser ini
+              untuk menghitung perkiraan. Biaya transport final dihitung saat
+              Anda mendaftar kelas di rumah.
+            </p>
+          </>
+        }
+      />
 
       <PetaTransportView ustad={keRumah} mapel={mapel} tarifPerKm={tarifPerKm} />
     </main>

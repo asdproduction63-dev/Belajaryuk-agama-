@@ -1,3 +1,7 @@
+import {
+  KepalaHalaman,
+  kelasTombolKepala,
+} from "@/components/kepala-halaman";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -29,19 +33,16 @@ async function IsiKelasAdmin() {
   const data = await daftarKelasAdminDb({ status: "semua" });
   return (
     <>
-      <h1 className="text-3xl font-semibold text-primary sm:text-4xl">
-        Daftar kelas
-      </h1>
-      <p className="mt-3 text-lg text-muted-foreground">
-        Semua kelas dari semua ustad. Kelas yang masih berjalan tampil lebih
-        dulu, urut jadwal; kelas selesai di bagian akhir.
-      </p>
-      <Link
-        href="/panel-admin/kelas/baru"
-        className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-primary px-5 font-semibold text-primary-foreground hover:bg-primary/90"
-      >
-        Buat kelas
-      </Link>
+      <KepalaHalaman
+        label="Panel Admin"
+        judul="Daftar kelas"
+        deskripsi="Semua kelas dari semua ustad. Kelas yang masih berjalan tampil lebih dulu, urut jadwal; kelas selesai di bagian akhir."
+        aksi={
+          <Link href="/panel-admin/kelas/baru" className={kelasTombolKepala}>
+            Buat kelas
+          </Link>
+        }
+      />
       <DaftarKelasAdmin data={data} />
     </>
   );

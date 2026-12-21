@@ -1,3 +1,4 @@
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import {
@@ -30,20 +31,16 @@ async function IsiDaftarMurid() {
 
   return (
     <>
-      <div className="max-w-2xl">
-        <h1 className="text-3xl font-semibold text-primary sm:text-4xl">
-          Daftar murid
-        </h1>
-        <p className="mt-3 text-lg text-muted-foreground">
-          Murid yang mendaftar ke kelas Anda, dikelompokkan per kelas. Saring
-          menurut kelas, status, nama, atau wilayah.
-        </p>
-      </div>
+      <KepalaHalaman
+        label="Panel Ustad"
+        judul="Daftar murid"
+        deskripsi="Murid yang mendaftar ke kelas Anda, dikelompokkan per kelas. Saring menurut kelas, status, nama, atau wilayah."
+      />
 
       {/* Filter kelas & status dibaca dari URL, jadi dirender di browser di dalam Suspense. */}
       <Suspense
         fallback={
-          <p role="status" className="mt-8 text-muted-foreground">
+          <p role="status" className="text-muted-foreground">
             Memuat daftar murid…
           </p>
         }

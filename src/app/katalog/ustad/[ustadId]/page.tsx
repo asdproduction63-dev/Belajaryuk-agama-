@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DaftarKelas } from "@/components/katalog/daftar-kelas";
 import { InisialUstad } from "@/components/katalog/inisial-ustad";
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import { formatRupiah } from "@/lib/format";
 import { detailUstad, semuaMapel, semuaUstad } from "@/lib/katalog";
 import { labelModeMengajar } from "@/lib/tipe-katalog";
@@ -53,36 +54,20 @@ async function IsiDetailUstad({
 
   return (
     <>
-      <nav aria-label="Jejak halaman" className="text-sm">
-        <ol className="flex flex-wrap gap-1.5 text-muted-foreground">
-          <li>
-            <Link
-              href="/katalog"
-              className="underline underline-offset-4 hover:text-foreground"
-            >
-              Katalog
-            </Link>
-          </li>
-          <li aria-current="page">/ {ustad.nama}</li>
-        </ol>
-      </nav>
+      <KepalaHalaman
+        jejak={[{ href: "/katalog", label: "Katalog" }]}
+        halamanIni={ustad.nama}
+        media={<InisialUstad nama={ustad.nama} besar gelap />}
+        label={ustad.wilayah}
+        judul={ustad.nama}
+        deskripsi={ustad.bio}
+      />
 
-      <header className="mt-6 flex items-start gap-5">
-        <InisialUstad nama={ustad.nama} besar />
-        <div>
-          <h1 className="text-3xl font-semibold text-primary sm:text-4xl">
-            {ustad.nama}
-          </h1>
-          <p className="mt-1 text-muted-foreground">{ustad.wilayah}</p>
-          <p className="mt-3 text-lg">{ustad.bio}</p>
-        </div>
-      </header>
-
-      <section className="mt-10" aria-labelledby="judul-ampuan">
+      <section aria-labelledby="judul-ampuan">
         <h2 id="judul-ampuan" className="text-2xl font-semibold">
           Mapel yang diampu
         </h2>
-        <div className="mt-4 overflow-x-auto rounded-xl border bg-card">
+        <div className="mt-4 overflow-x-auto rounded-2xl border bg-card">
           <table className="w-full text-left">
             <thead className="border-b bg-muted text-sm text-muted-foreground">
               <tr>
@@ -133,7 +118,7 @@ async function IsiDetailUstad({
         )}
       </section>
 
-      <section className="mt-10" aria-labelledby="judul-jadwal">
+      <section className="mt-14" aria-labelledby="judul-jadwal">
         <h2 id="judul-jadwal" className="text-2xl font-semibold">
           Kelas yang dibuka
         </h2>

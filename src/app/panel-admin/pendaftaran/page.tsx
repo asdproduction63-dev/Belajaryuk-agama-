@@ -1,3 +1,4 @@
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -71,17 +72,13 @@ async function IsiPendaftaranAdmin({
 
   return (
     <>
-      <p className="font-medium text-muted-foreground">Panel Admin</p>
-      <h1 className="text-3xl font-semibold text-primary sm:text-4xl">
-        Pendaftaran
-      </h1>
-      <p className="mt-3 max-w-2xl text-lg text-muted-foreground">
-        Setujui murid agar mendapat akses ke kelas, atau tolak dengan alasan.
-        Untuk kelas yang didatangi ustad ke rumah, periksa biaya transportnya
-        sebelum menyetujui.
-      </p>
+      <KepalaHalaman
+        label="Panel Admin"
+        judul="Pendaftaran"
+        deskripsi="Setujui murid agar mendapat akses ke kelas, atau tolak dengan alasan. Untuk kelas yang didatangi ustad ke rumah, periksa biaya transportnya sebelum menyetujui."
+      />
 
-      <div className="mt-6 space-y-4 rounded-xl border bg-card p-4 sm:p-5">
+      <div className="space-y-4 rounded-2xl border bg-card p-4 sm:p-5">
         <nav aria-label="Saring status" className="flex flex-wrap gap-2">
           {pilihanStatus.map((p) => (
             <Link

@@ -31,7 +31,7 @@ export function KartuUstad({
   const hrefProfil = `/katalog/ustad/${ustad.id}`;
 
   return (
-    <article className="rounded-xl border bg-card">
+    <article className="overflow-hidden rounded-2xl border bg-card">
       <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
         <div className="flex items-start gap-4">
           <InisialUstad nama={ustad.nama} />
@@ -52,7 +52,7 @@ export function KartuUstad({
           <span className="block text-sm text-muted-foreground">
             Mulai dari
           </span>
-          <span className="font-heading text-2xl font-semibold text-primary">
+          <span className="font-heading text-3xl font-semibold text-primary">
             {formatRupiah(tarifTermurah)}
           </span>
           <span className="text-sm text-muted-foreground"> /sesi</span>
@@ -96,7 +96,7 @@ export function KartuUstad({
         )}
       </div>
 
-      <div className="border-t px-5 pt-4 pb-5 sm:px-6">
+      <div className="border-t bg-muted/40 px-5 pt-4 pb-5 sm:px-6">
         <h4 className="text-sm font-semibold text-muted-foreground">
           Kelas yang dibuka
         </h4>
@@ -104,7 +104,7 @@ export function KartuUstad({
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
           <Link
             href={hrefProfil}
-            className="inline-flex min-h-11 items-center rounded-lg border px-4 text-sm font-medium hover:border-primary hover:text-primary"
+            className="inline-flex min-h-11 items-center rounded-lg border-2 border-primary px-4 text-sm font-semibold text-primary hover:bg-primary hover:text-primary-foreground"
           >
             Lihat profil lengkap
           </Link>

@@ -58,7 +58,7 @@ export function FormLokasiRumah({
   }
 
   return (
-    <form onSubmit={simpan} noValidate className="mt-8 space-y-6">
+    <form onSubmit={simpan} noValidate className="space-y-6">
       <div className="space-y-2">
         <label htmlFor={idAlamat} className="block font-medium">
           Alamat rumah

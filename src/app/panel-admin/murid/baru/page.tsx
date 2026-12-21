@@ -1,5 +1,5 @@
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import {
   AksesAdminDitolak,
@@ -27,19 +27,12 @@ async function IsiTambahMurid() {
   if (!akses.boleh) return <AksesAdminDitolak alasan={akses.alasan} />;
   return (
     <>
-      <Link
-        href="/panel-admin/murid"
-        className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4"
-      >
-        ‹ Daftar murid
-      </Link>
-      <h1 className="text-3xl font-semibold text-primary sm:text-4xl">
-        Tambah murid
-      </h1>
-      <p className="mt-3 text-lg text-muted-foreground">
-        Untuk murid yang didaftarkan admin, mis. lewat telepon. Murid juga bisa
-        mendaftar sendiri dari halaman jadwal.
-      </p>
+      <KepalaHalaman
+        jejak={[{ href: "/panel-admin/murid", label: "Daftar murid" }]}
+        halamanIni="Tambah murid"
+        judul="Tambah murid"
+        deskripsi="Untuk murid yang didaftarkan admin, mis. lewat telepon. Murid juga bisa mendaftar sendiri dari halaman jadwal."
+      />
       <FormMurid mode="tambah" />
     </>
   );

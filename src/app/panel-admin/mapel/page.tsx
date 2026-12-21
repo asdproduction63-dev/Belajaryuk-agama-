@@ -1,3 +1,4 @@
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import {
@@ -28,14 +29,11 @@ async function IsiKelolaMapel() {
   const mapel = await daftarMapelAdminDb();
   return (
     <>
-      <h1 className="text-3xl font-semibold text-primary sm:text-4xl">
-        Mapel dan sub-mapel
-      </h1>
-      <p className="mt-3 text-lg text-muted-foreground">
-        Daftar mapel yang tampil di katalog, filter jadwal, dan pilihan mapel
-        ustad. Mapel yang masih diampu ustad atau dipakai kelas tidak bisa
-        dihapus.
-      </p>
+      <KepalaHalaman
+        label="Panel Admin"
+        judul="Mapel dan sub-mapel"
+        deskripsi="Daftar mapel yang tampil di katalog, filter jadwal, dan pilihan mapel ustad. Mapel yang masih diampu ustad atau dipakai kelas tidak bisa dihapus."
+      />
       <KelolaMapel mapel={mapel} />
     </>
   );

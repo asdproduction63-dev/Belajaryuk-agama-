@@ -1,3 +1,4 @@
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -12,20 +13,16 @@ export const metadata: Metadata = {
 export default function HalamanLokasiRumah() {
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-      <div className="max-w-2xl">
-        <h1 className="text-3xl font-semibold text-primary sm:text-4xl">
-          Lokasi rumah
-        </h1>
-        <p className="mt-3 text-lg text-muted-foreground">
-          Dipakai untuk menghitung biaya transport kelas privat di rumah. Alamat
-          dan titik rumah hanya terlihat oleh Anda, admin, dan ustad yang
-          pendaftaran Anda sudah disetujui.
-        </p>
-      </div>
+      <KepalaHalaman
+        judul="Lokasi rumah"
+        deskripsi="Dipakai untuk menghitung biaya transport kelas privat di rumah. Alamat dan titik rumah hanya terlihat oleh Anda, admin, dan ustad yang pendaftaran Anda sudah disetujui."
+        jejak={[{ href: "/kelas-saya", label: "Kelas Saya" }]}
+        halamanIni="Lokasi rumah"
+      />
 
       <Suspense
         fallback={
-          <p role="status" className="mt-8 text-muted-foreground">
+          <p role="status" className="text-muted-foreground">
             Memuat lokasi rumah Anda…
           </p>
         }

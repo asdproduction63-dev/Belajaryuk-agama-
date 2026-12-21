@@ -1,5 +1,5 @@
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import {
   AksesAdminDitolak,
@@ -37,20 +37,12 @@ async function IsiBuatKelas() {
   ]);
   return (
     <>
-      <Link
-        href="/panel-admin/kelas"
-        className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4"
-      >
-        ‹ Daftar kelas
-      </Link>
-      <h1 className="text-3xl font-semibold text-primary sm:text-4xl">
-        Buat kelas
-      </h1>
-      <p className="mt-3 text-lg text-muted-foreground">
-        Kelas online (grup atau privat lewat Zoom atau Google Meet) atau kelas
-        privat dengan ustad datang ke rumah murid. Kelas yang dibuat langsung
-        tampil di jadwal dan bisa didaftari murid.
-      </p>
+      <KepalaHalaman
+        jejak={[{ href: "/panel-admin/kelas", label: "Daftar kelas" }]}
+        halamanIni="Buat kelas"
+        judul="Buat kelas"
+        deskripsi="Kelas online (grup atau privat lewat Zoom atau Google Meet) atau kelas privat dengan ustad datang ke rumah murid. Kelas yang dibuat langsung tampil di jadwal dan bisa didaftari murid."
+      />
       <FormKelas
         mapel={pilihanMapelKelas(mapel)}
         ustad={pilihanUstadKelas(ustad)}

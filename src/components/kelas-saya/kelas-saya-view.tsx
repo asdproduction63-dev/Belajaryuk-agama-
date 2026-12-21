@@ -200,7 +200,7 @@ export function KelasSayaView({
   }
 
   return (
-    <div className="mt-8 space-y-10">
+    <div className="anim-susul space-y-12">
       <RingkasanTagihan
         daftar={[...disetujui, ...selesai].map((b) => ({
           pendaftaran: b,

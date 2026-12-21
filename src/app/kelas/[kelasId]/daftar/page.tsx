@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import { PendaftaranKelas } from "@/components/pendaftaran/pendaftaran-kelas";
 import { pendaftaranMurid } from "@/lib/data/pendaftaran";
 import { detailKelas, pilihanKelasSerupa } from "@/lib/katalog";
@@ -70,23 +70,11 @@ async function IsiDaftarKelas({
 
   return (
     <>
-      <nav aria-label="Jejak halaman" className="text-sm">
-        <ol className="flex flex-wrap gap-1.5 text-muted-foreground">
-          <li>
-            <Link
-              href="/jadwal"
-              className="underline underline-offset-4 hover:text-foreground"
-            >
-              Jadwal Kelas
-            </Link>
-          </li>
-          <li aria-current="page">/ Daftar kelas</li>
-        </ol>
-      </nav>
-
-      <h1 className="mt-6 text-3xl font-semibold text-primary sm:text-4xl">
-        Daftar kelas
-      </h1>
+      <KepalaHalaman
+        jejak={[{ href: "/jadwal", label: "Jadwal Kelas" }]}
+        halamanIni="Daftar kelas"
+        judul="Daftar kelas"
+      />
 
       <PendaftaranKelas
         pilihan={pilihan}

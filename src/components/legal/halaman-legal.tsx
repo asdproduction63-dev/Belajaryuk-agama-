@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { KepalaHalaman } from "@/components/kepala-halaman";
 
 export type BagianLegal = { id: string; judul: string; isi: ReactNode };
 
@@ -24,14 +25,19 @@ export function HalamanLegal({
   bagian: BagianLegal[];
 }) {
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6 sm:py-14">
-      <h1 className="text-3xl font-semibold text-primary sm:text-4xl">
-        {judul}
-      </h1>
-      <p className="mt-3 text-muted-foreground">
-        Berlaku sejak <Isian>TANGGAL BERLAKU</Isian>
-      </p>
-      <p className="mt-6 rounded-lg bg-muted px-4 py-3 text-sm">
+    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+      <KepalaHalaman
+        judul={judul}
+        deskripsi={
+          <>
+            Berlaku sejak{" "}
+            <mark className="rounded bg-accent px-1 font-medium text-accent-foreground">
+              [TANGGAL BERLAKU]
+            </mark>
+          </>
+        }
+      />
+      <p className="rounded-lg bg-muted px-4 py-3 text-sm">
         Draf dari tim pengembang. Bagian bertanda kurung siku berwarna emas
         wajib dilengkapi pengelola lembaga, dan sebaiknya seluruh isi ditinjau
         orang yang paham hukum sebelum halaman ini dipakai resmi.

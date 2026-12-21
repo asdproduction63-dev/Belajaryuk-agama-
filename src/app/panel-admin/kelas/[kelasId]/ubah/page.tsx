@@ -1,5 +1,5 @@
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import {
@@ -53,23 +53,21 @@ async function IsiUbahKelas({
 
   return (
     <>
-      <Link
-        href="/panel-admin/kelas"
-        className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4"
-      >
-        ‹ Daftar kelas
-      </Link>
-      <h1 className="text-3xl font-semibold text-primary sm:text-4xl">
-        {selesai ? kelas.judul : `Ubah ${kelas.judul}`}
-      </h1>
-      {selesai ? (
-        <p className="mt-3 text-lg text-muted-foreground">
-          Kelas ini sudah selesai, jadi isiannya tidak bisa diubah.{" "}
-          {kelas.sudahLewat
-            ? "Buat kelas baru bila ingin mengulang materinya."
-            : "Buka lagi kelas ini di bawah bila masih akan berlangsung."}
-        </p>
-      ) : (
+      <KepalaHalaman
+        jejak={[{ href: "/panel-admin/kelas", label: "Daftar kelas" }]}
+        halamanIni={selesai ? kelas.judul : "Ubah kelas"}
+        judul={selesai ? kelas.judul : `Ubah ${kelas.judul}`}
+        deskripsi={
+          selesai
+            ? `Kelas ini sudah selesai, jadi isiannya tidak bisa diubah. ${
+                kelas.sudahLewat
+                  ? "Buat kelas baru bila ingin mengulang materinya."
+                  : "Buka lagi kelas ini di bawah bila masih akan berlangsung."
+              }`
+            : undefined
+        }
+      />
+      {selesai ? null : (
         <FormKelas
           mapel={pilihanMapelKelas(mapel)}
           ustad={pilihanUstadKelas(ustad, kelas.ustadId)}
