@@ -1,3 +1,4 @@
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import {
@@ -40,29 +41,32 @@ async function IsiTransportPrivat() {
 
   return (
     <>
-      <div className="max-w-2xl">
-        <h1 className="text-3xl font-semibold text-primary sm:text-4xl">
-          Transport kelas di rumah
-        </h1>
-        <p className="mt-3 text-lg text-muted-foreground">
-          Jarak dari titik Anda ke rumah murid dan biaya transport per pertemuan
-          untuk kelas privat offline. Angkanya dikunci saat murid mendaftar,
-          dengan tarif per km yang berlaku waktu itu.
-        </p>
-        <p className="mt-4 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-          Alamat dan peta rute rumah murid baru tampil setelah Anda menyetujui
-          pendaftarannya. Lokasi rumah murid hanya terlihat oleh Anda, admin,
-          dan murid itu sendiri.
-        </p>
-      </div>
+      <KepalaHalaman
+        label="Panel Ustad"
+        judul="Transport kelas di rumah"
+        deskripsi={
+          <>
+            <p>
+              Jarak dari titik Anda ke rumah murid dan biaya transport per
+              pertemuan untuk kelas privat offline. Angkanya dikunci saat murid
+              mendaftar, dengan tarif per km yang berlaku waktu itu.
+            </p>
+            <p className="mt-4 rounded-lg bg-white/8 px-4 py-3 text-sm ring-1 ring-white/12">
+              Alamat dan peta rute rumah murid baru tampil setelah Anda
+              menyetujui pendaftarannya. Lokasi rumah murid hanya terlihat oleh
+              Anda, admin, dan murid itu sendiri.
+            </p>
+          </>
+        }
+      />
 
       {daftar.length === 0 ? (
-        <p className="mt-8 rounded-xl border border-dashed p-5 text-muted-foreground">
+        <p className="rounded-xl border border-dashed p-5 text-muted-foreground">
           Belum ada pendaftaran kelas privat di rumah murid. Rincian jarak dan
           biaya akan tampil di sini setelah murid mendaftar.
         </p>
       ) : (
-        <ul className="mt-8 space-y-4">
+        <ul className="anim-susul space-y-4">
           {daftar.map((p) => (
             <li key={p.pendaftaranId} id={p.pendaftaranId} className="scroll-mt-6">
               <article className="rounded-xl border bg-card p-5 sm:p-6">

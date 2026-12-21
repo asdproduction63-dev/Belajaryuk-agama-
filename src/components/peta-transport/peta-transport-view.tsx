@@ -40,7 +40,7 @@ export function PetaTransportView({
   const rincian = rumah ? hitungTransport(terpilih.lokasi, rumah, tarifPerKm) : null;
 
   return (
-    <div className="mt-8 grid gap-8 lg:grid-cols-[20rem_minmax(0,1fr)]">
+    <div className="grid gap-8 lg:grid-cols-[20rem_minmax(0,1fr)]">
       <fieldset className="min-w-0">
         <legend className="font-heading text-xl font-semibold">
           1. Pilih ustad

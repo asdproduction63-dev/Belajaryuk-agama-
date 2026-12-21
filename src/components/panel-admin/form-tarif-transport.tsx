@@ -17,6 +17,10 @@ import { Isian, kelasInput } from "./isian";
 // Jarak contoh untuk pratinjau biaya; sama dengan pembulatan aplikasi (1 angka desimal).
 const JARAK_CONTOH = [2, 5, 10];
 
+// Tarif siap pilih di dropdown; tarif lain diisi lewat pilihan "Isi sendiri".
+const TARIF_SIAP = [3000];
+const ISI_SENDIRI = "sendiri";
+
 const waktuUbah = new Intl.DateTimeFormat("id-ID", {
   day: "numeric",
   month: "long",
@@ -52,11 +56,18 @@ export function FormTarifTransport({ tarif }: { tarif: TarifTransportAdmin }) {
     }
   }, [konfirmasi]);
 
+  const [pilihan, setPilihan] = useState(
+    TARIF_SIAP.includes(berlaku) ? String(berlaku) : ISI_SENDIRI,
+  );
+  const isiSendiri = pilihan === ISI_SENDIRI;
+
   const {
     register,
     control,
     handleSubmit,
     setError,
+    setValue,
+    setFocus,
     formState: { errors },
   } = useForm<DataTarifTransport>({
     resolver: zodResolver(skemaTarifTransport),
@@ -165,28 +176,58 @@ export function FormTarifTransport({ tarif }: { tarif: TarifTransportAdmin }) {
         className="space-y-5 rounded-xl border bg-card p-4 sm:p-6"
       >
         <h2 className="font-sans text-lg font-semibold">Ubah tarif</h2>
-        <Isian
-          label="Tarif per km (Rp)"
-          wajib
-          keterangan={`0 sampai ${formatRupiah(MAKS_TARIF_PER_KM)}. Isi 0 bila transport digratiskan.`}
-          galat={errors.tarifPerKm?.message}
-        >
+        <Isian label="Tarif per km" wajib>
           {(p) => (
-            <input
+            <select
               {...p}
-              {...register("tarifPerKm", {
-                valueAsNumber: true,
-                onChange: () => setKonfirmasi(null),
-              })}
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={MAKS_TARIF_PER_KM}
-              step={500}
+              value={pilihan}
+              onChange={(e) => {
+                const v = e.target.value;
+                setPilihan(v);
+                setKonfirmasi(null);
+                if (v === ISI_SENDIRI) {
+                  // Tunggu isian muncul dulu, baru pindahkan fokus ke sana.
+                  setTimeout(() => setFocus("tarifPerKm"), 0);
+                } else {
+                  setValue("tarifPerKm", Number(v), { shouldValidate: true });
+                }
+              }}
               className={`${kelasInput} sm:max-w-xs`}
-            />
+            >
+              {TARIF_SIAP.map((t) => (
+                <option key={t} value={String(t)}>
+                  {formatRupiah(t)} per km
+                </option>
+              ))}
+              <option value={ISI_SENDIRI}>Isi sendiri</option>
+            </select>
           )}
         </Isian>
+
+        {isiSendiri && (
+          <Isian
+            label="Tarif per km (Rp)"
+            wajib
+            keterangan={`0 sampai ${formatRupiah(MAKS_TARIF_PER_KM)}. Isi 0 bila transport digratiskan.`}
+            galat={errors.tarifPerKm?.message}
+          >
+            {(p) => (
+              <input
+                {...p}
+                {...register("tarifPerKm", {
+                  valueAsNumber: true,
+                  onChange: () => setKonfirmasi(null),
+                })}
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={MAKS_TARIF_PER_KM}
+                step={500}
+                className={`${kelasInput} sm:max-w-xs`}
+              />
+            )}
+          </Isian>
+        )}
 
         <div>
           <p className="font-medium">Contoh biaya dengan tarif ini</p>

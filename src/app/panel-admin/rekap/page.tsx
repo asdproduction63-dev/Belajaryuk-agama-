@@ -1,3 +1,4 @@
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -126,14 +127,13 @@ async function IsiRekapAdmin({
 
   return (
     <>
-      <p className="font-medium text-muted-foreground">Panel Admin</p>
-      <h1 className="text-3xl font-semibold text-primary sm:text-4xl">Rekap</h1>
-      <p className="mt-3 max-w-2xl text-lg text-muted-foreground">
-        Pendaftaran, biaya kelas, dan biaya transport per ustad dan periode.
-        Biaya dihitung dari pendaftaran yang disetujui atau sudah selesai.
-      </p>
+      <KepalaHalaman
+        label="Panel Admin"
+        judul="Rekap"
+        deskripsi="Pendaftaran, biaya kelas, dan biaya transport per ustad dan periode. Biaya dihitung dari pendaftaran yang disetujui atau sudah selesai."
+      />
       {data.terpotong && (
-        <p className="mt-4 max-w-2xl rounded-md bg-accent px-3 py-2 text-sm text-accent-foreground">
+        <p className="mb-6 max-w-2xl rounded-md bg-accent px-3 py-2 text-sm text-accent-foreground">
           Hanya {BATAS_BARIS} pendaftaran terbaru yang ditampilkan, jadi angka
           di bawah belum mencakup semuanya. Pilih periode atau ustad untuk rekap
           yang lengkap.

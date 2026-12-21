@@ -4,9 +4,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DaftarKelas } from "@/components/katalog/daftar-kelas";
 import { InisialUstad } from "@/components/katalog/inisial-ustad";
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import { formatRupiah } from "@/lib/format";
 import { detailMapel, semuaMapel, semuaUstad } from "@/lib/katalog";
 import { labelModeMengajar } from "@/lib/tipe-katalog";
+
+// Tautan di atas pita navy: garis bawah emas agar terbaca sebagai tautan tanpa warna biru.
+const kelasTautanKepala =
+  "font-semibold text-header-foreground underline decoration-accent decoration-2 underline-offset-4 hover:text-accent";
 
 export async function generateStaticParams() {
   const mapel = await semuaMapel();
@@ -57,95 +62,77 @@ async function IsiDetailMapel({
 
   return (
     <>
-      <nav aria-label="Jejak halaman" className="text-sm">
-        <ol className="flex flex-wrap gap-1.5 text-muted-foreground">
-          <li>
-            <Link
-              href="/katalog"
-              className="underline underline-offset-4 hover:text-foreground"
-            >
-              Katalog
-            </Link>
-          </li>
-          {induk && (
-            <li>
-              /{" "}
-              <Link
-                href={`/katalog/mapel/${induk.id}`}
-                className="underline underline-offset-4 hover:text-foreground"
-              >
-                {induk.nama}
-              </Link>
-            </li>
-          )}
-          <li aria-current="page">/ {mapel.nama}</li>
-        </ol>
-      </nav>
+      <KepalaHalaman
+        jejak={[
+          { href: "/katalog", label: "Katalog" },
+          ...(induk
+            ? [{ href: `/katalog/mapel/${induk.id}`, label: induk.nama }]
+            : []),
+        ]}
+        halamanIni={mapel.nama}
+        judul={mapel.nama}
+        deskripsi={
+          <>
+            <p>{mapel.deskripsi}</p>
+            {induk && (
+              <p className="mt-3 text-base">
+                Bagian dari{" "}
+                <Link
+                  href={`/katalog/mapel/${induk.id}`}
+                  className={kelasTautanKepala}
+                >
+                  {induk.nama}
+                </Link>
+                {saudara.length > 0 && (
+                  <>
+                    , bersama{" "}
+                    {saudara.map((s, i) => (
+                      <span key={s.id}>
+                        {i > 0 && " dan "}
+                        <Link
+                          href={`/katalog/mapel/${s.id}`}
+                          className={kelasTautanKepala}
+                        >
+                          {s.nama}
+                        </Link>
+                      </span>
+                    ))}
+                  </>
+                )}
+                .
+              </p>
+            )}
+            {subMapel.length > 0 && (
+              <p className="mt-3 text-base">
+                Terdiri dari:{" "}
+                {subMapel.map((s, i) => (
+                  <span key={s.id}>
+                    {i > 0 && " dan "}
+                    <Link
+                      href={`/katalog/mapel/${s.id}`}
+                      className={kelasTautanKepala}
+                    >
+                      {s.nama}
+                    </Link>
+                  </span>
+                ))}
+              </p>
+            )}
+          </>
+        }
+        aksi={
+          <span
+            lang="ar"
+            dir="rtl"
+            aria-hidden
+            className="block font-arabic text-6xl leading-none text-accent sm:text-7xl"
+          >
+            {mapel.ikon}
+          </span>
+        }
+      />
 
-      <header className="mt-6 flex flex-col-reverse gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-semibold text-primary sm:text-4xl">
-            {mapel.nama}
-          </h1>
-          <p className="mt-2 text-lg text-muted-foreground">
-            {mapel.deskripsi}
-          </p>
-          {induk && (
-            <p className="mt-3">
-              Bagian dari{" "}
-              <Link
-                href={`/katalog/mapel/${induk.id}`}
-                className="font-medium text-primary underline underline-offset-4"
-              >
-                {induk.nama}
-              </Link>
-              {saudara.length > 0 && (
-                <>
-                  , bersama{" "}
-                  {saudara.map((s, i) => (
-                    <span key={s.id}>
-                      {i > 0 && " dan "}
-                      <Link
-                        href={`/katalog/mapel/${s.id}`}
-                        className="font-medium text-primary underline underline-offset-4"
-                      >
-                        {s.nama}
-                      </Link>
-                    </span>
-                  ))}
-                </>
-              )}
-              .
-            </p>
-          )}
-          {subMapel.length > 0 && (
-            <p className="mt-3">
-              Terdiri dari:{" "}
-              {subMapel.map((s, i) => (
-                <span key={s.id}>
-                  {i > 0 && " dan "}
-                  <Link
-                    href={`/katalog/mapel/${s.id}`}
-                    className="font-medium text-primary underline underline-offset-4"
-                  >
-                    {s.nama}
-                  </Link>
-                </span>
-              ))}
-            </p>
-          )}
-        </div>
-        <span
-          lang="ar"
-          dir="rtl"
-          aria-hidden
-          className="font-arabic text-5xl text-primary/80"
-        >
-          {mapel.ikon}
-        </span>
-      </header>
-
-      <section className="mt-10" aria-labelledby="judul-pengampu">
+      <section aria-labelledby="judul-pengampu">
         <h2 id="judul-pengampu" className="text-2xl font-semibold">
           Ustad pengampu
         </h2>
@@ -161,12 +148,12 @@ async function IsiDetailMapel({
             .
           </p>
         ) : (
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+          <ul className="anim-susul mt-4 grid gap-4 sm:grid-cols-2">
             {pengampu.map(({ ustad: u, ampuan }) => (
               <li key={u.id}>
                 <Link
                   href={`/katalog/ustad/${u.id}`}
-                  className="flex h-full gap-4 rounded-xl border bg-card p-5 transition-colors hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  className="kartu-angkat flex h-full gap-4 rounded-2xl border bg-card p-5 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                 >
                   <InisialUstad nama={u.nama} />
                   <div className="min-w-0">
@@ -195,7 +182,7 @@ async function IsiDetailMapel({
         )}
       </section>
 
-      <section className="mt-10" aria-labelledby="judul-jadwal">
+      <section className="mt-14" aria-labelledby="judul-jadwal">
         <h2 id="judul-jadwal" className="text-2xl font-semibold">
           Jadwal kelas
         </h2>

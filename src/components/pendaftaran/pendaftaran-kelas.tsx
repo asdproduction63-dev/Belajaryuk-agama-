@@ -43,7 +43,7 @@ export function PendaftaranKelas({
   const adaPilihanLain = pilihan.length > 1;
 
   return (
-    <div className="mt-8 grid gap-8 md:grid-cols-[1fr_1.2fr] md:items-start">
+    <div className="grid gap-8 md:grid-cols-[1fr_1.2fr] md:items-start">
       <div className="space-y-6">
         <section
           aria-labelledby="judul-ringkasan"

@@ -1,3 +1,7 @@
+import {
+  KepalaHalaman,
+  kelasTombolKepala,
+} from "@/components/kepala-halaman";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -29,21 +33,16 @@ async function IsiMuridAdmin() {
   const data = await daftarMuridAdminDb({ status: "semua" });
   return (
     <>
-      <div className="max-w-2xl">
-        <h1 className="text-3xl font-semibold text-primary sm:text-4xl">
-          Daftar murid
-        </h1>
-        <p className="mt-3 text-lg text-muted-foreground">
-          Semua murid beserta wilayah, status titik rumah, dan pendaftaran
-          kelasnya.
-        </p>
-      </div>
-      <Link
-        href="/panel-admin/murid/baru"
-        className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-primary px-5 font-semibold text-primary-foreground hover:bg-primary/90"
-      >
-        Tambah murid
-      </Link>
+      <KepalaHalaman
+        label="Panel Admin"
+        judul="Daftar murid"
+        deskripsi="Semua murid beserta wilayah, status titik rumah, dan pendaftaran kelasnya."
+        aksi={
+          <Link href="/panel-admin/murid/baru" className={kelasTombolKepala}>
+            Tambah murid
+          </Link>
+        }
+      />
       <DaftarMuridAdmin data={data} />
     </>
   );

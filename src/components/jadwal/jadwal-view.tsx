@@ -153,7 +153,7 @@ export function JadwalView({ kelas, mapel, ustad }: Props) {
   }
 
   return (
-    <div className="mt-8">
+    <div>
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
         <label className="flex flex-col gap-1.5 sm:w-56">
           <span className="text-sm font-semibold text-muted-foreground">

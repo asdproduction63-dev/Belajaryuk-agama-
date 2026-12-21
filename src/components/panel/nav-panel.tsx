@@ -32,9 +32,12 @@ function DaftarMenu({
   pathname,
 }: Props & { pathname: string | null }) {
   return (
-    <nav aria-label={label} className="border-b bg-secondary/50">
+    <nav
+      aria-label={label}
+      className="border-t border-white/10 bg-header text-header-foreground"
+    >
       {/* Membungkus ke baris kedua di layar sempit, agar tidak ada menu yang tersembunyi. */}
-      <ul className="mx-auto flex max-w-4xl flex-wrap px-1 sm:gap-x-1 sm:px-4">
+      <ul className="mx-auto flex max-w-4xl flex-wrap px-1.5 sm:gap-x-1 sm:px-3">
         {menu.map((m) => {
           // Menu pertama = halaman utama panel, hanya aktif bila persis; menu lain juga aktif
           // di halaman turunannya (mis. /panel-admin/kelas/baru).
@@ -48,8 +51,8 @@ function DaftarMenu({
                 href={m.href}
                 aria-current={aktif ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-11 items-center border-b-2 border-transparent px-2.5 font-medium sm:px-3 whitespace-nowrap hover:text-primary",
-                  aktif && "border-primary text-primary",
+                  "inline-flex min-h-11 items-center border-b-[3px] border-transparent px-2.5 font-medium whitespace-nowrap text-header-foreground/80 hover:border-white/30 hover:text-header-foreground sm:px-3",
+                  aktif && "border-accent text-header-foreground",
                 )}
               >
                 {m.pendek ? (

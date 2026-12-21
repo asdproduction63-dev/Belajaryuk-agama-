@@ -1,3 +1,4 @@
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import {
@@ -35,18 +36,13 @@ async function IsiPanelUstad() {
 
   return (
     <>
-      <div className="max-w-2xl">
-        <p className="font-medium text-muted-foreground">Panel Ustad</p>
-        <h1 className="text-3xl font-semibold text-primary sm:text-4xl">
-          Assalamu&apos;alaikum, {ustad.nama}
-        </h1>
-        <p className="mt-3 text-lg text-muted-foreground">
-          Pendaftaran yang perlu Anda putuskan, jadwal mengajar per pekan, dan
-          mapel yang Anda ampu.
-        </p>
-      </div>
+      <KepalaHalaman
+        label="Panel Ustad"
+        judul={<>Assalamu&apos;alaikum, {ustad.nama}</>}
+        deskripsi="Pendaftaran yang perlu Anda putuskan, jadwal mengajar per pekan, dan mapel yang Anda ampu."
+      />
 
-      <div className="mt-10 space-y-12">
+      <div className="space-y-14">
         <section
           id="perlu-keputusan"
           aria-labelledby="judul-keputusan"

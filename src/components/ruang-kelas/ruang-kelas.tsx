@@ -9,7 +9,13 @@ import type {
   IRemoteVideoTrack,
 } from "agora-rtc-sdk-ng";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { formatJadwal } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -68,12 +74,31 @@ async function mintaIzin(kelasId: string): Promise<IzinRuang | Galat> {
   }
 }
 
+// Browser hanya memberi akses kamera dan mikrofon di halaman HTTPS atau localhost. Dibuka
+// lewat http dengan alamat lain (mis. IP jaringan saat uji di HP), getUserMedia tidak ada.
+const tanpaLangganan = () => () => {};
+function useKameraTersedia() {
+  return useSyncExternalStore(
+    tanpaLangganan,
+    () => !!navigator.mediaDevices?.getUserMedia,
+    () => true,
+  );
+}
+
+const PESAN_TANPA_KAMERA =
+  "Kamera dan mikrofon tidak tersedia di browser ini, biasanya karena situs dibuka tanpa HTTPS. Anda tetap bisa masuk untuk melihat dan mendengar kelas.";
+
 // Pesan galat perangkat (kamera/mic) yang bisa dipahami murid dan ustad.
 function pesanPerangkat(e: unknown, apa: "kamera" | "mikrofon" | "layar") {
   const teks =
     String((e as { code?: string; message?: string })?.code ?? "") +
     " " +
     String((e as { message?: string })?.message ?? "");
+  if (/NOT_SUPPORTED|getUserMedia|getDisplayMedia/i.test(teks)) {
+    return apa === "layar"
+      ? "Berbagi layar tidak didukung di browser ini."
+      : PESAN_TANPA_KAMERA;
+  }
   if (/PERMISSION_DENIED|NotAllowed/i.test(teks)) {
     return apa === "layar"
       ? "Berbagi layar dibatalkan."
@@ -267,8 +292,12 @@ function Ruang({
   const kamera = useRef<ICameraVideoTrack | null>(null);
   const layar = useRef<ILocalVideoTrack | null>(null);
   const [videoLokal, setVideoLokal] = useState<ILocalVideoTrack | null>(null);
-  const [micNyala, setMicNyala] = useState(izin.peran === "ustad");
-  const [kameraNyala, setKameraNyala] = useState(izin.peran === "ustad");
+  const kameraTersedia = useKameraTersedia();
+  const [micPilih, setMicNyala] = useState(izin.peran === "ustad");
+  const [kameraPilih, setKameraNyala] = useState(izin.peran === "ustad");
+  // Tanpa akses perangkat, mic dan kamera selalu dianggap mati.
+  const micNyala = kameraTersedia && micPilih;
+  const kameraNyala = kameraTersedia && kameraPilih;
   const [berbagiLayar, setBerbagiLayar] = useState(false);
   const [remote, setRemote] = useState<Remote[]>([]);
   const [hadir, setHadir] = useState<number[]>([]);
@@ -492,7 +521,18 @@ function Ruang({
           {izin.peran === "admin" &&
             " Anda masuk sebagai admin untuk memantau kelas."}
         </p>
-        <fieldset className="mt-6 space-y-2 rounded-xl border bg-card p-4">
+        {!kameraTersedia && (
+          <p
+            role="status"
+            className="mt-6 rounded-xl border border-accent bg-accent/30 p-4 text-accent-foreground"
+          >
+            {PESAN_TANPA_KAMERA}
+          </p>
+        )}
+        <fieldset
+          disabled={!kameraTersedia}
+          className="mt-6 space-y-2 rounded-xl border bg-card p-4 disabled:opacity-60"
+        >
           <legend className="px-1 font-semibold">Saat masuk</legend>
           <label className="flex min-h-11 items-center gap-3">
             <input
@@ -644,7 +684,7 @@ function Ruang({
           <button
             type="button"
             onClick={alihMic}
-            disabled={sibuk}
+            disabled={sibuk || !kameraTersedia}
             aria-pressed={micNyala}
             className={cn(
               tombol,
@@ -658,7 +698,7 @@ function Ruang({
           <button
             type="button"
             onClick={alihKamera}
-            disabled={sibuk || berbagiLayar}
+            disabled={sibuk || berbagiLayar || !kameraTersedia}
             aria-pressed={kameraNyala}
             className={cn(
               tombol,

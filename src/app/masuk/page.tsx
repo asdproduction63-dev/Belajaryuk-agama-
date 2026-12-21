@@ -1,3 +1,4 @@
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -11,11 +12,16 @@ export const metadata: Metadata = {
 
 export default function HalamanMasuk({ searchParams }: PageProps<"/masuk">) {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-10 sm:py-14">
-      <h1 className="text-3xl font-semibold text-primary">Masuk</h1>
-      <Suspense fallback={<IsiMasuk ke={null} />}>
-        <IsiMasukSesuaiSesi searchParams={searchParams} />
-      </Suspense>
+    <main className="mx-auto w-full max-w-md flex-1 px-4 py-8 sm:py-10">
+      <KepalaHalaman
+        judul="Masuk"
+        deskripsi="Pakai email dan password yang diberikan admin."
+      />
+      <div className="anim-naik rounded-2xl border bg-card p-5 sm:p-7">
+        <Suspense fallback={<IsiMasuk ke={null} />}>
+          <IsiMasukSesuaiSesi searchParams={searchParams} />
+        </Suspense>
+      </div>
     </main>
   );
 }
@@ -34,7 +40,7 @@ async function IsiMasukSesuaiSesi({
     ? "/akun/ganti-password"
     : tujuanSetelahMasuk(akun.peran, ke);
   return (
-    <div className="mt-3">
+    <div>
       <p className="text-lg">
         Anda sudah masuk sebagai <strong>{akun.nama}</strong>.
       </p>
@@ -51,12 +57,11 @@ async function IsiMasukSesuaiSesi({
 function IsiMasuk({ ke }: { ke: string | null }) {
   return (
     <>
-      <p className="mt-3 text-lg text-muted-foreground">
-        Pakai email dan password yang diberikan admin. Akun dibuat oleh admin,
-        jadi belum ada pendaftaran akun mandiri.
+      <p className="text-muted-foreground">
+        Akun dibuat oleh admin, jadi belum ada pendaftaran akun mandiri.
       </p>
       <FormMasuk ke={ke} />
-      <p className="mt-8 text-muted-foreground">
+      <p className="mt-8 border-t pt-5 text-sm text-muted-foreground">
         Dengan masuk, Anda menyetujui{" "}
         <Link
           href="/syarat-ketentuan"
@@ -73,7 +78,7 @@ function IsiMasuk({ ke }: { ke: string | null }) {
         </Link>
         .
       </p>
-      <p className="mt-3 text-muted-foreground">
+      <p className="mt-3 text-sm text-muted-foreground">
         Lupa password? Hubungi admin lembaga. Admin akan membuatkan password
         sementara yang harus Anda ganti saat masuk.
       </p>

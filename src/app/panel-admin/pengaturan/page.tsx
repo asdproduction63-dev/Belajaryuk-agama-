@@ -1,3 +1,4 @@
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import {
@@ -35,13 +36,11 @@ async function IsiPengaturan() {
   ]);
   return (
     <>
-      <h1 className="text-3xl font-semibold text-primary sm:text-4xl">
-        Tarif transport
-      </h1>
-      <p className="mt-3 text-lg text-muted-foreground">
-        Biaya perjalanan ustad ke rumah murid untuk kelas privat di rumah.
-        Dibayar murid di luar tarif sesi.
-      </p>
+      <KepalaHalaman
+        label="Panel Admin"
+        judul="Tarif transport"
+        deskripsi="Biaya perjalanan ustad ke rumah murid untuk kelas privat di rumah. Dibayar murid di luar tarif sesi."
+      />
       <FormTarifTransport tarif={tarif} />
       <TarifRiwayat riwayat={riwayat} />
     </>

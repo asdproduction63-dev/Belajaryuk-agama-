@@ -13,7 +13,7 @@ export async function IsiKelasSaya({
   const pengguna = await penggunaSaatIni();
   if (!pengguna?.muridId || pengguna.peran !== "murid") {
     return (
-      <div className="mt-8 rounded-xl border bg-card p-6">
+      <div className="rounded-xl border bg-card p-6">
         <h2 className="text-2xl font-semibold">Halaman ini untuk akun murid</h2>
         <p className="mt-2 text-muted-foreground">
           Masuk dengan akun murid untuk melihat kelas dan tagihan Anda.
