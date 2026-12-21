@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Amiri, Fredoka, Plus_Jakarta_Sans } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -24,13 +24,38 @@ const arabic = Amiri({
   weight: ["400", "700"],
 });
 
+const deskripsi =
+  "Daftar mapel agama, ustad pengampu, dan kelas online maupun privat di rumah.";
+
+// BETTER_AUTH_URL adalah alamat situs; dipakai juga sebagai dasar URL gambar pratinjau link.
+// Tanpa itu, Next.js memakai alamat deploy Vercel.
+const alamatSitus = process.env.BETTER_AUTH_URL;
+
 export const metadata: Metadata = {
+  metadataBase: alamatSitus ? new URL(alamatSitus) : undefined,
+  applicationName: "Belajar Yuk",
   title: {
     default: "Belajar Yuk",
     template: "%s · Belajar Yuk",
   },
-  description:
-    "Daftar mapel agama, ustad pengampu, dan kelas online maupun privat di rumah.",
+  description: deskripsi,
+  openGraph: {
+    type: "website",
+    siteName: "Belajar Yuk",
+    locale: "id_ID",
+    title: "Belajar Yuk",
+    description: deskripsi,
+  },
+  twitter: { card: "summary_large_image" },
+  appleWebApp: {
+    capable: true,
+    title: "Belajar Yuk",
+    statusBarStyle: "default",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#12234a",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
